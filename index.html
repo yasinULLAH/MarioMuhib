@@ -2,40 +2,65 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f172a">
 <title>Super Muhib Bros. — By Yasin Ullah (Dedicated to Muhib Ullah)</title>
 <style>
   :root {
-    --bg-dark: #0f172a;
-    --bg-panel: #1e293b;
-    --bg-card: #273549;
+    --bg-dark: #0b1120;
+    --bg-panel: #162033;
+    --bg-card: #1f2d44;
+    --bg-elevated: #273754;
     --accent-red: #ef4444;
     --accent-gold: #f59e0b;
     --accent-green: #22c55e;
     --accent-blue: #3b82f6;
     --accent-purple: #a855f7;
+    --accent-cyan: #06b6d4;
     --text-main: #f8fafc;
     --text-muted: #94a3b8;
-    --border-soft: rgba(255,255,255,0.12);
-    --shadow-lg: 0 20px 50px rgba(0,0,0,0.45);
+    --border-soft: rgba(255, 255, 255, 0.11);
+    --border-strong: rgba(255, 255, 255, 0.2);
+    --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
     --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .btn.cheat-ready {
+    box-shadow: 0 0 26px rgba(250, 204, 21, 0.85), 0 0 0 2px #fde047 !important;
+  }
 
   html, body {
     width: 100%;
     height: 100%;
+    height: 100dvh;
     overflow: hidden;
+    overscroll-behavior: none;
     background: var(--bg-dark);
     color: var(--text-main);
     font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
   }
 
   #app-shell {
     position: relative;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -47,33 +72,39 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #5c94fc;
+    background: #38bdf8;
+    touch-action: none;
   }
 
   #game-canvas {
     display: block;
     width: 100%;
     height: 100%;
+    touch-action: none;
   }
 
-  /* Top HUD */
+  /* =====================================================================
+     IN-GAME HUD (MOBILE-FIRST COMPACT + DESKTOP SPACIOUS)
+     ===================================================================== */
   #hud {
     position: absolute;
-    top: 0; left: 0; right: 0;
-    padding: 10px 14px;
-    display: flex;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: calc(8px + var(--safe-top)) calc(12px + var(--safe-right)) 10px calc(12px + var(--safe-left));
+    display: none;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     pointer-events: none;
     z-index: 20;
-    background: linear-gradient(180deg, rgba(15,23,42,0.78) 0%, rgba(15,23,42,0) 100%);
+    background: linear-gradient(180deg, rgba(11, 17, 32, 0.82) 0%, rgba(11, 17, 32, 0) 100%);
   }
 
   .hud-group {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     flex-wrap: wrap;
     pointer-events: auto;
   }
@@ -81,52 +112,81 @@
   .hud-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    background: rgba(15, 23, 42, 0.8);
-    border: 1px solid rgba(255,255,255,0.16);
-    backdrop-filter: blur(8px);
+    gap: 5px;
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     padding: 5px 10px;
     border-radius: 999px;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 12.5px;
+    font-weight: 800;
     color: #fff;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    white-space: nowrap;
+  }
+  .hud-pill svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .hud-pill.warn {
+    border-color: #ef4444;
+    color: #fca5a5;
+    animation: pulseWarn 0.7s infinite alternate;
+  }
+  @keyframes pulseWarn {
+    from { background: rgba(127, 29, 29, 0.85); }
+    to { background: rgba(239, 68, 68, 0.9); }
   }
 
-  .hud-pill svg { width: 16px; height: 16px; flex-shrink: 0; }
+  #hud-power-bar-wrap {
+    width: 44px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    overflow: hidden;
+    display: none;
+  }
+  #hud-power-bar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #c084fc, #facc15);
+    border-radius: 999px;
+  }
 
   .hud-btn {
     cursor: pointer;
-    border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(15, 23, 42, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(15, 23, 42, 0.86);
     color: #fff;
-    border-radius: 10px;
+    border-radius: 11px;
     padding: 6px 10px;
+    min-height: 32px;
+    min-width: 32px;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
     font-size: 12px;
-    font-weight: 700;
-    transition: transform 0.12s, background 0.15s;
+    font-weight: 800;
+    transition: transform 0.1s, background 0.15s;
   }
-  .hud-btn:hover { background: rgba(51, 65, 85, 0.95); transform: translateY(-1px); }
-  .hud-btn:active { transform: scale(0.95); }
+  .hud-btn:hover { background: rgba(51, 65, 85, 0.96); }
+  .hud-btn:active { transform: scale(0.92); }
   .hud-btn svg { width: 16px; height: 16px; }
 
-  /* Progress Strip */
+  /* Level Progress Strip */
   #level-progress-wrap {
     position: absolute;
-    top: 52px;
+    top: calc(48px + var(--safe-top));
     left: 50%;
     transform: translateX(-50%);
-    width: min(320px, 60vw);
-    height: 8px;
-    background: rgba(15,23,42,0.65);
-    border: 1px solid rgba(255,255,255,0.2);
+    width: min(300px, 52vw);
+    height: 6px;
+    background: rgba(15, 23, 42, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 999px;
     overflow: hidden;
     z-index: 19;
     pointer-events: none;
+    display: none;
   }
   #level-progress-fill {
     height: 100%;
@@ -139,21 +199,22 @@
   /* Boss Health Bar */
   #boss-bar-wrap {
     position: absolute;
-    top: 68px;
+    top: calc(60px + var(--safe-top));
     left: 50%;
     transform: translateX(-50%);
-    width: min(420px, 84vw);
-    background: rgba(15,23,42,0.9);
+    width: min(400px, 84vw);
+    background: rgba(15, 23, 42, 0.92);
     border: 2px solid #ef4444;
     border-radius: 12px;
     padding: 6px 10px;
     z-index: 21;
     display: none;
     pointer-events: none;
+    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.25);
   }
   #boss-bar-title {
-    font-size: 12px;
-    font-weight: 800;
+    font-size: 11px;
+    font-weight: 900;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: #fca5a5;
@@ -163,7 +224,7 @@
   }
   #boss-bar-track {
     width: 100%;
-    height: 10px;
+    height: 9px;
     background: #334155;
     border-radius: 999px;
     overflow: hidden;
@@ -175,17 +236,70 @@
     transition: width 0.2s ease;
   }
 
-  /* Touch Controls */
+  /* Cinematic Boss Intro Banner */
+  #boss-banner {
+    position: absolute;
+    top: 34%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    background: linear-gradient(135deg, rgba(127, 29, 29, 0.95), rgba(15, 23, 42, 0.95));
+    border: 2px solid #f59e0b;
+    border-radius: 18px;
+    padding: 12px 24px;
+    text-align: center;
+    z-index: 28;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  }
+  #boss-banner.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  #boss-banner .bb-tag {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #fcd34d;
+  }
+  #boss-banner .bb-name {
+    font-size: clamp(18px, 4vw, 28px);
+    font-weight: 900;
+    color: #fff;
+    margin-top: 2px;
+  }
+
+  /* =====================================================================
+     REACT NATIVE GAME-LIKE MULTI-TOUCH VIRTUAL CONTROLLER
+     ===================================================================== */
   #touch-controls {
     position: absolute;
-    bottom: 14px;
-    left: 14px;
-    right: 14px;
+    bottom: calc(14px + var(--safe-bottom));
+    left: calc(14px + var(--safe-left));
+    right: calc(14px + var(--safe-right));
     display: none;
     justify-content: space-between;
     align-items: flex-end;
     z-index: 25;
     pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+  #touch-controls.left-handed { flex-direction: row-reverse; }
+  #touch-controls.left-handed .touch-action-arc { flex-direction: row-reverse; }
+  #touch-controls.size-compact .touch-btn { width: 50px; height: 50px; }
+  #touch-controls.size-compact .touch-btn.btn-jump { width: 62px; height: 62px; }
+  #touch-controls.size-compact .touch-btn.btn-fire { width: 48px; height: 48px; margin-bottom: 10px; }
+  #touch-controls.size-compact .touch-btn.btn-down { width: 46px; height: 46px; }
+  #touch-controls.size-large .touch-btn { width: 68px; height: 68px; }
+  #touch-controls.size-large .touch-btn.btn-jump { width: 84px; height: 84px; }
+  #touch-controls.size-large .touch-btn.btn-fire { width: 66px; height: 66px; margin-bottom: 18px; }
+  #touch-controls.size-large .touch-btn.btn-down { width: 62px; height: 62px; }
+  .hud-btn.active-toggle {
+    background: rgba(34, 197, 94, 0.85);
+    border-color: #86efac;
+    color: #fff;
   }
   .touch-cluster {
     display: flex;
@@ -193,213 +307,409 @@
     pointer-events: auto;
     align-items: flex-end;
   }
+  .touch-action-arc {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    pointer-events: auto;
+  }
   .touch-btn {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    border: 2px solid rgba(255,255,255,0.28);
-    background: rgba(15, 23, 42, 0.65);
-    backdrop-filter: blur(6px);
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     color: #fff;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 1px;
     cursor: pointer;
     touch-action: none;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transition: transform 0.08s ease, background 0.08s ease, box-shadow 0.08s ease;
+  }
+  .touch-btn .tb-lbl {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    opacity: 0.82;
+    text-transform: uppercase;
   }
   .touch-btn:active, .touch-btn.pressed {
-    background: rgba(245, 158, 11, 0.85);
-    transform: scale(0.94);
+    background: rgba(245, 158, 11, 0.88);
+    border-color: #fde047;
+    transform: scale(0.9);
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.55);
   }
-  .touch-btn svg { width: 24px; height: 24px; }
-  .touch-btn.btn-jump { width: 66px; height: 66px; border-radius: 50%; background: rgba(34, 197, 94, 0.75); }
-  .touch-btn.btn-fire { width: 54px; height: 54px; border-radius: 50%; background: rgba(239, 68, 68, 0.75); }
-  .touch-btn.btn-down { width: 52px; height: 52px; border-radius: 14px; background: rgba(59, 130, 246, 0.68); }
+  .touch-btn svg { width: 24px; height: 24px; pointer-events: none; }
+  .touch-btn.btn-jump {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    background: rgba(22, 163, 74, 0.74);
+    border-color: rgba(134, 239, 172, 0.55);
+  }
+  .touch-btn.btn-jump.pressed {
+    background: rgba(34, 197, 94, 0.96);
+    box-shadow: 0 0 22px rgba(34, 197, 94, 0.65);
+  }
+  .touch-btn.btn-fire {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    margin-bottom: 16px;
+    background: rgba(220, 38, 38, 0.74);
+    border-color: rgba(252, 165, 165, 0.55);
+  }
+  .touch-btn.btn-fire.pressed {
+    background: rgba(239, 68, 68, 0.96);
+    box-shadow: 0 0 22px rgba(239, 68, 68, 0.65);
+  }
+  .touch-btn.btn-down {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: rgba(37, 99, 235, 0.68);
+    border-color: rgba(147, 197, 253, 0.5);
+  }
 
-  /* Full-Screen Overlay Panels */
+  /* =====================================================================
+     OVERLAYS & REACT NATIVE BOTTOM-SHEET / DESKTOP MODALS
+     ===================================================================== */
   .overlay {
     position: absolute;
     inset: 0;
-    background: rgba(15, 23, 42, 0.84);
-    backdrop-filter: blur(10px);
+    background: rgba(11, 17, 32, 0.84);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
     z-index: 40;
-    overflow-y: auto;
+    overflow: hidden;
   }
   .overlay.active { display: flex; }
 
   .modal-box {
     width: 100%;
     max-width: 900px;
-    max-height: 92vh;
+    max-height: 90dvh;
     background: var(--bg-panel);
     border: 1px solid var(--border-soft);
-    border-radius: 20px;
+    border-radius: 22px;
     box-shadow: var(--shadow-lg);
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .sheet-handle {
+    display: none;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.25);
+    margin: 8px auto 2px;
+    flex-shrink: 0;
   }
 
   .modal-header {
-    padding: 16px 20px;
-    background: rgba(15, 23, 42, 0.55);
+    padding: 14px 18px;
+    background: rgba(11, 17, 32, 0.55);
     border-bottom: 1px solid var(--border-soft);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
+    flex-shrink: 0;
   }
   .modal-title {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 18px;
+    gap: 9px;
+    font-size: 16.5px;
     font-weight: 800;
     letter-spacing: -0.01em;
+    min-width: 0;
+  }
+  .modal-title span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .modal-body {
-    padding: 18px 20px;
+    padding: 16px 18px;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     flex: 1;
   }
 
-  /* Title Screen */
+  /* =====================================================================
+     TITLE / HUB SCREEN (REACT NATIVE GAME SHELL ON MOBILE, COMMAND HUB ON DESKTOP)
+     ===================================================================== */
   #title-screen {
-    background: radial-gradient(circle at 50% 20%, rgba(59,130,246,0.35), rgba(15,23,42,0.92) 70%);
+    padding: 0;
+    background: radial-gradient(circle at 50% 12%, rgba(56, 189, 248, 0.3), rgba(11, 17, 32, 0.96) 68%);
   }
+
+  .hub-shell {
+    width: 100%;
+    max-width: 860px;
+    height: 100%;
+    max-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(12px + var(--safe-top)) calc(14px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(14px + var(--safe-left));
+    gap: 10px;
+  }
+
+  .hub-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .hub-currencies {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hub-scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding: 2px 0;
+  }
+
   .title-card {
-    max-width: 780px;
     width: 100%;
     text-align: center;
-    padding: 26px 24px;
-    background: linear-gradient(160deg, rgba(30,41,59,0.96), rgba(15,23,42,0.98));
-    border: 2px solid rgba(245, 158, 11, 0.48);
+    padding: 20px 18px;
+    background: linear-gradient(165deg, rgba(30, 41, 59, 0.94), rgba(15, 23, 42, 0.97));
+    border: 1.5px solid rgba(245, 158, 11, 0.45);
     border-radius: 24px;
-    box-shadow: 0 25px 65px rgba(0,0,0,0.6);
-    max-height: 94vh;
-    overflow-y: auto;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
   }
+
   .dedication-badge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 14px;
+    gap: 7px;
+    padding: 5px 12px;
     border-radius: 999px;
-    background: rgba(245, 158, 11, 0.16);
-    border: 1px solid rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.4);
     color: #fcd34d;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.03em;
-    margin-bottom: 10px;
+    letter-spacing: 0.02em;
+    margin-bottom: 8px;
+    max-width: 100%;
   }
+
   .game-logo {
-    font-size: clamp(28px, 5vw, 48px);
+    font-size: clamp(26px, 6vw, 46px);
     font-weight: 900;
     letter-spacing: -0.03em;
-    line-height: 1.05;
+    line-height: 1.04;
     background: linear-gradient(180deg, #fde047 0%, #f97316 55%, #ef4444 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 4px 0 rgba(0,0,0,0.5));
-    margin-bottom: 6px;
+    filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.45));
+    margin-bottom: 4px;
   }
+
   .game-subtitle {
-    font-size: 13px;
+    font-size: 12px;
     color: #cbd5e1;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
+  }
+
+  .hero-stage-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: rgba(11, 17, 32, 0.52);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+  }
+  #hero-preview-canvas {
+    width: 72px;
+    height: 72px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 70%, #22c55e 70%, #92400e 100%);
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    flex-shrink: 0;
+  }
+  .hero-stage-info {
+    text-align: left;
+    flex: 1;
+    min-width: 0;
+  }
+  .hero-stage-info .hsi-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .hero-stage-info .hsi-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
   }
 
   .stats-strip {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
   .stat-mini {
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
     padding: 8px 6px;
+    text-align: center;
   }
-  .stat-mini .val { font-size: 17px; font-weight: 800; color: #f8fafc; }
-  .stat-mini .lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .stat-mini .val { font-size: 15.5px; font-weight: 800; color: #f8fafc; }
+  .stat-mini .lbl { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
 
-  .menu-grid {
+  .hub-cta-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .menu-grid-5 {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: 1.5fr 1fr 1fr;
     gap: 8px;
   }
 
+  /* Native Bottom Tab Navigation Bar */
+  .rn-tabbar {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    background: rgba(22, 32, 51, 0.94);
+    border: 1px solid var(--border-soft);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 20px;
+    padding: 6px;
+    flex-shrink: 0;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  }
+  .rn-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 4px;
+    border-radius: 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, transform 0.1s;
+  }
+  .rn-tab:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+  .rn-tab:active { transform: scale(0.93); }
+  .rn-tab.active {
+    background: rgba(59, 130, 246, 0.22);
+    color: #60a5fa;
+  }
+  .rn-tab svg { width: 20px; height: 20px; }
+  .rn-tab .badge-dot {
+    position: absolute;
+    top: 3px;
+    right: calc(50% - 18px);
+  }
+
+  /* Buttons */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    padding: 11px 14px;
-    border-radius: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
     border: 1px solid transparent;
     font-family: inherit;
     font-size: 13.5px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
-    transition: transform 0.12s, filter 0.15s, background 0.15s;
+    transition: transform 0.1s, filter 0.15s, background 0.15s;
     color: #fff;
+    min-height: 44px;
   }
-  .btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
-  .btn:active:not(:disabled) { transform: scale(0.97); }
-  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn:active:not(:disabled) { transform: scale(0.96); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn svg { width: 17px; height: 17px; flex-shrink: 0; }
 
-  .btn-primary { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 6px 18px rgba(34,197,94,0.32); }
-  .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 6px 18px rgba(245,158,11,0.3); }
+  .btn-primary { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 8px 20px rgba(34, 197, 94, 0.34); }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3); }
   .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
   .btn-purple { background: linear-gradient(135deg, #a855f7, #7e22ce); }
   .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); }
-  .btn-ghost { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.14); color: #e2e8f0; }
-  .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+  .btn-ghost { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); color: #e2e8f0; }
+  .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; min-height: 34px; }
 
   .badge-dot {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 18px;
-    height: 18px;
+    min-width: 17px;
+    height: 17px;
     padding: 0 5px;
     border-radius: 999px;
     background: #ef4444;
     color: #fff;
     font-size: 10px;
     font-weight: 800;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.5);
   }
 
   /* World Map */
   .world-tabs {
     display: flex;
     gap: 6px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
   }
   .world-tab {
-    padding: 8px 12px;
-    border-radius: 10px;
+    padding: 8px 13px;
+    border-radius: 12px;
     border: 1px solid var(--border-soft);
     background: var(--bg-card);
     color: var(--text-muted);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: all 0.15s;
   }
   .world-tab.active {
@@ -410,72 +720,75 @@
 
   .levels-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 10px;
   }
   .level-card {
     background: var(--bg-card);
     border: 1px solid var(--border-soft);
-    border-radius: 14px;
-    padding: 14px;
+    border-radius: 16px;
+    padding: 13px;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
     cursor: pointer;
-    transition: transform 0.14s, border-color 0.15s;
+    transition: transform 0.12s, border-color 0.15s;
     position: relative;
   }
-  .level-card:hover:not(.locked) { transform: translateY(-2px); border-color: #f59e0b; }
-  .level-card.locked { opacity: 0.5; cursor: not-allowed; }
-  .level-card.boss-card { border-color: rgba(239,68,68,0.55); background: linear-gradient(160deg, #3b1d2a, #273549); }
-  .level-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #fcd34d; }
-  .level-name { font-size: 15px; font-weight: 800; color: #fff; }
+  .level-card:hover:not(.locked) { border-color: #f59e0b; transform: translateY(-1px); }
+  .level-card:active:not(.locked) { transform: scale(0.97); }
+  .level-card.locked { opacity: 0.48; cursor: not-allowed; }
+  .level-card.boss-card { border-color: rgba(239, 68, 68, 0.55); background: linear-gradient(160deg, #3b1d2a, #1f2d44); }
+  .level-tag { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #fcd34d; }
+  .level-name { font-size: 14.5px; font-weight: 800; color: #fff; }
   .star-row { display: flex; gap: 4px; align-items: center; }
-  .star-row svg { width: 16px; height: 16px; }
+  .star-row svg { width: 15px; height: 15px; }
   .level-meta { font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; }
 
-  /* Grids */
+  /* Grids & Item Cards */
   .card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 10px;
   }
   .item-card {
     background: var(--bg-card);
     border: 1px solid var(--border-soft);
-    border-radius: 14px;
-    padding: 14px;
+    border-radius: 16px;
+    padding: 13px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 10px;
   }
-  .item-card.owned { border-color: rgba(34,197,94,0.45); }
-  .item-card.equipped { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,0.25); }
+  .item-card.owned { border-color: rgba(34, 197, 94, 0.45); }
+  .item-card.equipped { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.24); }
   .item-head { display: flex; align-items: center; gap: 10px; }
   .item-swatch {
-    width: 42px; height: 42px;
-    border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    border: 1px solid rgba(255,255,255,0.2);
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.2);
     flex-shrink: 0;
   }
   .item-title { font-size: 14px; font-weight: 800; }
   .item-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
 
-  /* Progress Bar */
   .prog-track { width: 100%; height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 6px; }
   .prog-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #22c55e); border-radius: 999px; transition: width 0.25s; }
 
   /* Level Studio */
-  .studio-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+  .studio-toolbar { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; align-items: center; }
   .palette-btn {
     padding: 6px 9px;
-    border-radius: 8px;
+    border-radius: 9px;
     border: 1px solid var(--border-soft);
     background: var(--bg-card);
     color: #e2e8f0;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
@@ -486,10 +799,11 @@
   #studio-canvas-wrap {
     width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border: 1px solid var(--border-soft);
     border-radius: 12px;
     background: #0b1220;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   #studio-canvas { display: block; cursor: crosshair; touch-action: none; }
 
@@ -502,54 +816,61 @@
     padding: 12px 14px;
     background: var(--bg-card);
     border: 1px solid var(--border-soft);
-    border-radius: 12px;
+    border-radius: 14px;
     margin-bottom: 8px;
   }
-  .setting-label { font-size: 14px; font-weight: 700; }
-  .setting-sub { font-size: 12px; color: var(--text-muted); }
+  .setting-label { font-size: 13.5px; font-weight: 700; }
+  .setting-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
   input[type="text"], select {
     background: #0f172a;
-    border: 1px solid rgba(255,255,255,0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     color: #fff;
     padding: 8px 10px;
-    border-radius: 8px;
+    border-radius: 10px;
     font-family: inherit;
     font-size: 13px;
+    min-height: 36px;
   }
   input[type="range"] { accent-color: #f59e0b; cursor: pointer; }
 
   /* Table */
-  table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  table.data-table th, table.data-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border-soft); }
-  table.data-table th { color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.data-table th, table.data-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border-soft); white-space: nowrap; }
+  table.data-table th { color: var(--text-muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; }
 
   /* Toast */
   #toast-container {
     position: fixed;
-    bottom: 18px;
-    right: 18px;
-    z-index: 90;
+    top: calc(14px + var(--safe-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 95;
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 8px;
     pointer-events: none;
+    width: min(360px, 92vw);
   }
   .toast {
-    background: rgba(15, 23, 42, 0.95);
+    background: rgba(15, 23, 42, 0.96);
     border: 1px solid #f59e0b;
     color: #fff;
     padding: 10px 14px;
-    border-radius: 12px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    border-radius: 14px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 13px;
+    gap: 9px;
+    font-size: 12.5px;
     font-weight: 700;
-    animation: slideIn 0.25s ease;
-    max-width: 330px;
+    animation: toastDrop 0.22s ease;
+    width: 100%;
   }
-  @keyframes slideIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes toastDrop {
+    from { opacity: 0; transform: translateY(-14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
   .confirm-bar {
     background: rgba(239, 68, 68, 0.16);
@@ -561,14 +882,103 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    flex-wrap: wrap;
   }
   .confirm-bar.active { display: flex; }
 
-  @media (max-width: 720px) {
-    .stats-strip { grid-template-columns: repeat(2, 1fr); }
-    .menu-grid { grid-template-columns: 1fr; }
-    .menu-grid-5 { grid-template-columns: repeat(2, 1fr); }
-    .hud-pill { padding: 4px 8px; font-size: 11px; }
+  /* =====================================================================
+     MOBILE-FIRST REACT NATIVE RESPONSIVE BREAKPOINTS
+     ===================================================================== */
+  @media (max-width: 767px) {
+    /* Bottom-Sheet Modals on Mobile */
+    .overlay:not(#title-screen):not(#modal-state) {
+      align-items: flex-end;
+      padding: 0;
+    }
+    .overlay:not(#title-screen):not(#modal-state) .modal-box {
+      max-width: 100%;
+      max-height: 88dvh;
+      border-radius: 24px 24px 0 0;
+      border-bottom: none;
+      padding-bottom: var(--safe-bottom);
+      animation: sheetSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes sheetSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .overlay:not(#title-screen):not(#modal-state) .sheet-handle {
+      display: block;
+    }
+
+    .hub-shell {
+      padding: calc(8px + var(--safe-top)) calc(10px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(10px + var(--safe-left));
+    }
+    .title-card {
+      padding: 14px 12px;
+      border-radius: 20px;
+    }
+    .stats-strip {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .hub-cta-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    #btn-play-continue {
+      grid-column: 1 / -1;
+      font-size: 15px;
+      min-height: 48px;
+    }
+    .rn-tabbar {
+      border-radius: 18px;
+      padding: 5px 4px;
+    }
+    .rn-tab {
+      font-size: 9.5px;
+      padding: 6px 2px;
+    }
+    .rn-tab svg { width: 19px; height: 19px; }
+
+    /* Compact Mobile HUD */
+    #hud {
+      padding: calc(6px + var(--safe-top)) calc(8px + var(--safe-right)) 6px calc(8px + var(--safe-left));
+      gap: 5px;
+    }
+    .hud-pill {
+      padding: 4px 7px;
+      font-size: 11px;
+      gap: 4px;
+    }
+    .hud-pill svg { width: 13px; height: 13px; }
+    .hud-btn {
+      padding: 5px 7px;
+      min-height: 28px;
+      min-width: 28px;
+    }
+    .hud-btn span { display: none; }
+    .hud-hide-xs { display: none; }
+
+    .levels-grid { grid-template-columns: repeat(2, 1fr); }
+    .card-grid { grid-template-columns: 1fr; }
+    .setting-row { flex-direction: column; align-items: stretch; gap: 8px; }
+  }
+
+  /* Compact Landscape Phone Tweaks */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .hub-shell { gap: 6px; padding-top: 6px; padding-bottom: 6px; }
+    .title-card { padding: 10px 14px; }
+    .hero-stage-preview { padding: 6px 10px; margin-bottom: 8px; }
+    #hero-preview-canvas { width: 48px; height: 48px; }
+    .stats-strip { grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; }
+    .stat-mini { padding: 4px; }
+    .stat-mini .val { font-size: 13px; }
+    .touch-btn { width: 52px; height: 52px; }
+    .touch-btn.btn-jump { width: 64px; height: 64px; }
+    .touch-btn.btn-fire { width: 50px; height: 50px; margin-bottom: 10px; }
+    .touch-btn.btn-down { width: 48px; height: 48px; }
+    #level-progress-wrap { top: 40px; }
+    #boss-bar-wrap { top: 48px; padding: 4px 8px; }
   }
 </style>
 </head>
@@ -577,8 +987,8 @@
   <div id="game-container">
     <canvas id="game-canvas"></canvas>
 
-    <!-- HUD -->
-    <div id="hud" style="display:none;">
+    <!-- IN-GAME HUD -->
+    <div id="hud">
       <div class="hud-group">
         <div class="hud-pill" title="World & Level">
           <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
@@ -596,38 +1006,46 @@
           <svg viewBox="0 0 24 24" fill="#facc15"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           <span id="hud-stars">0/3</span>
         </div>
-        <div class="hud-pill" title="Score">
+        <div class="hud-pill hud-hide-xs" title="Score">
           <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           <span id="hud-score">0</span>
         </div>
         <div class="hud-pill" id="hud-power-pill" style="display:none;" title="Active Power-Up">
           <svg viewBox="0 0 24 24" fill="#fb923c"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
           <span id="hud-power">BIG</span>
+          <div id="hud-power-bar-wrap"><div id="hud-power-bar"></div></div>
         </div>
       </div>
 
       <div class="hud-group">
-        <div class="hud-pill" title="Stage Timer">
+        <div class="hud-pill" id="hud-timer-pill" title="Stage Timer">
           <svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
           <span id="hud-timer">300</span>
         </div>
-        <div class="hud-pill" title="Speedrun Stopwatch">
-          <span id="hud-stopwatch" style="font-family:monospace;font-size:12px;color:#38bdf8;">00:00.0</span>
+        <div class="hud-pill hud-hide-xs" title="Speedrun Stopwatch">
+          <span id="hud-stopwatch" style="font-family:monospace;font-size:11.5px;color:#38bdf8;">00:00.0</span>
         </div>
-        <button class="hud-btn" id="btn-hud-sfx" title="Toggle SFX">
+        <button class="hud-btn" id="btn-hud-autorun" title="Toggle Auto-Run Forward" aria-label="Toggle Auto-Run Forward">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+          <span>Auto</span>
+        </button>
+        <button class="hud-btn" id="btn-hud-fullscreen" title="Toggle Fullscreen (F11)" aria-label="Toggle Fullscreen">
+          <svg id="icon-fs-hud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+        <button class="hud-btn" id="btn-hud-sfx" title="Toggle SFX" aria-label="Toggle Sound Effects">
           <svg id="icon-sfx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
         </button>
-        <button class="hud-btn" id="btn-hud-restart" title="Restart Level (R)">
+        <button class="hud-btn" id="btn-hud-restart" title="Restart Level (R)" aria-label="Restart Level">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
         </button>
-        <button class="hud-btn" id="btn-hud-pause" title="Pause (P)">
+        <button class="hud-btn" id="btn-hud-pause" title="Pause (P)" aria-label="Pause Menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
           <span>Menu</span>
         </button>
       </div>
     </div>
 
-    <div id="level-progress-wrap" style="display:none;">
+    <div id="level-progress-wrap">
       <div id="level-progress-fill"></div>
     </div>
 
@@ -639,7 +1057,12 @@
       <div id="boss-bar-track"><div id="boss-bar-fill"></div></div>
     </div>
 
-    <!-- Touch Controls -->
+    <div id="boss-banner">
+      <div class="bb-tag">Boss Showdown</div>
+      <div class="bb-name" id="boss-banner-name">KING GRUMP-TURNIP</div>
+    </div>
+
+    <!-- MULTI-TOUCH VIRTUAL CONTROLLER -->
     <div id="touch-controls">
       <div class="touch-cluster">
         <button class="touch-btn" id="touch-left" aria-label="Move Left">
@@ -647,103 +1070,148 @@
         </button>
         <button class="touch-btn btn-down" id="touch-down" aria-label="Crouch or Ground Pound">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="6 9 12 15 18 9"/></svg>
+          <span class="tb-lbl">Slam</span>
         </button>
         <button class="touch-btn" id="touch-right" aria-label="Move Right">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
       </div>
-      <div class="touch-cluster">
+      <div class="touch-action-arc">
         <button class="touch-btn btn-fire" id="touch-fire" aria-label="Spicy Fireball">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4-2 6-2 9a4 4 0 0 0 8 0c0-3-2-5-2-7 3 2 5 5 5 9a9 9 0 1 1-18 0c0-4 3-8 9-11z"/></svg>
+          <span class="tb-lbl">Fire</span>
         </button>
         <button class="touch-btn btn-jump" id="touch-jump" aria-label="Jump">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="18 15 12 9 6 15"/></svg>
+          <span class="tb-lbl">Jump</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- TITLE SCREEN OVERLAY -->
+  <!-- =====================================================================
+       TITLE / MOBILE-FIRST GAME HUB OVERLAY
+       ===================================================================== -->
   <div class="overlay active" id="title-screen">
-    <div class="title-card">
-      <div class="dedication-badge">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="#ef4444"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-        <span>Authored by Yasin Ullah &bull; Dedicated to Little Brother Muhib Ullah</span>
-      </div>
-      <div class="game-logo">SUPER MUHIB BROS.</div>
-      <div class="game-subtitle">20 Hilarious Levels &bull; 5 Unique Bosses &bull; Daily Missions &bull; Level Studio &bull; IndexedDB v2 Engine</div>
-
-      <div class="stats-strip">
-        <div class="stat-mini">
-          <div class="val" id="title-levels-cleared">0 / 20</div>
-          <div class="lbl">Levels Cleared</div>
+    <div class="hub-shell">
+      <div class="hub-topbar">
+        <div class="hub-currencies">
+          <div class="hud-pill" title="Bank Coins">
+            <svg viewBox="0 0 24 24" fill="#f59e0b"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="#fde047"/></svg>
+            <span id="hub-top-coins">0</span>
+          </div>
+          <div class="hud-pill" title="Total Star Coins">
+            <svg viewBox="0 0 24 24" fill="#facc15"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span id="hub-top-stars">0/60</span>
+          </div>
         </div>
-        <div class="stat-mini">
-          <div class="val" id="title-stars-total">0 / 60</div>
-          <div class="lbl">Star Coins</div>
-        </div>
-        <div class="stat-mini">
-          <div class="val" id="title-bank-coins">0</div>
-          <div class="lbl">Bank Coins</div>
-        </div>
-        <div class="stat-mini">
-          <div class="val" id="title-db-status">IndexedDB</div>
-          <div class="lbl">Storage Engine</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="btn btn-ghost btn-sm" id="btn-hub-fullscreen" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+            <svg id="icon-fs-hub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
+          <button class="btn btn-gold btn-sm" id="btn-daily-bonus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
+            <span id="daily-bonus-label">Daily +25</span>
+          </button>
         </div>
       </div>
 
-      <div class="menu-grid">
-        <button class="btn btn-primary" id="btn-play-continue">
-          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          <span id="btn-play-label">Play Adventure (1-1)</span>
+      <div class="hub-scroll">
+        <div class="title-card">
+          <div class="dedication-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#ef4444"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            <span>By Yasin Ullah &bull; Dedicated to Muhib Ullah</span>
+          </div>
+          <div class="game-logo">SUPER MUHIB BROS.</div>
+          <div class="game-subtitle">20 Levels &bull; 5 Bosses &bull; Wall-Jump &amp; Ground-Pound &bull; Level Studio</div>
+
+          <div class="hero-stage-preview">
+            <canvas id="hero-preview-canvas" width="72" height="72"></canvas>
+            <div class="hero-stage-info">
+              <div class="hsi-name" id="hub-hero-name">Muhib Ullah &bull; Classic Muhib</div>
+              <div class="hsi-sub" id="hub-hero-sub">Next Stage: 1-1 Turnip Meadow &bull; Classic Mode</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btn-open-guide" title="Field Guide">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span>Guide</span>
+            </button>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-mini">
+              <div class="val" id="title-levels-cleared">0 / 20</div>
+              <div class="lbl">Cleared</div>
+            </div>
+            <div class="stat-mini">
+              <div class="val" id="title-stars-total">0 / 60</div>
+              <div class="lbl">Star Coins</div>
+            </div>
+            <div class="stat-mini">
+              <div class="val" id="title-bank-coins">0</div>
+              <div class="lbl">Bank Coins</div>
+            </div>
+            <div class="stat-mini">
+              <div class="val" id="title-db-status">IndexedDB</div>
+              <div class="lbl">Save Engine</div>
+            </div>
+          </div>
+
+          <div class="hub-cta-grid">
+            <button class="btn btn-primary" id="btn-play-continue">
+              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span id="btn-play-label">Play Adventure (1-1)</span>
+            </button>
+            <button class="btn btn-purple" id="btn-play-endless">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>
+              <span>Endless</span>
+            </button>
+            <button class="btn btn-blue" id="btn-open-studio">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <span>Studio</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- REACT NATIVE STYLE BOTTOM TAB BAR -->
+      <nav class="rn-tabbar" aria-label="Main Navigation">
+        <button class="rn-tab active" id="tab-home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Play</span>
         </button>
-        <button class="btn btn-gold" id="btn-open-worlds">
+        <button class="rn-tab" id="btn-open-worlds">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          <span>World Map (20 Levels)</span>
+          <span>Worlds</span>
         </button>
-        <button class="btn btn-purple" id="btn-play-endless">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>
-          <span>Endless Chaos Run</span>
+        <button class="rn-tab" id="btn-open-shop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+          <span>Shop</span>
         </button>
-        <button class="btn btn-blue" id="btn-open-studio">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          <span>Level Studio (Build &amp; Play)</span>
-        </button>
-      </div>
-
-      <div class="menu-grid-5">
-        <button class="btn btn-ghost btn-sm" id="btn-open-missions">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <button class="rn-tab" id="btn-open-missions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           <span>Missions</span>
           <span class="badge-dot" id="missions-badge" style="display:none;">0</span>
         </button>
-        <button class="btn btn-ghost btn-sm" id="btn-open-shop">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
-          <span>Costume Shop</span>
+        <button class="rn-tab" id="btn-open-trophies">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/><path d="M4 22h16"/></svg>
+          <span>Ranks</span>
         </button>
-        <button class="btn btn-ghost btn-sm" id="btn-open-guide">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          <span>Field Guide</span>
+        <button class="rn-tab" id="btn-open-settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09"/></svg>
+          <span>Settings</span>
         </button>
-        <button class="btn btn-ghost btn-sm" id="btn-open-trophies">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.2"><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/><path d="M4 22h16"/></svg>
-          <span>Trophies &amp; Ranks</span>
-        </button>
-        <button class="btn btn-ghost btn-sm" id="btn-open-settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09"/></svg>
-          <span>Settings &amp; DB</span>
-        </button>
-      </div>
+      </nav>
     </div>
   </div>
 
   <!-- WORLD MAP MODAL -->
   <div class="overlay" id="modal-worlds">
     <div class="modal-box">
+      <div class="sheet-handle"></div>
       <div class="modal-header">
         <div class="modal-title">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          <span>World Map — 20 Levels + Custom Stages</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>World Map — 20 Levels + Custom</span>
         </div>
         <button class="btn btn-ghost btn-sm" data-close-modal="modal-worlds">Close</button>
       </div>
@@ -756,16 +1224,17 @@
 
   <!-- DAILY MISSIONS MODAL -->
   <div class="overlay" id="modal-missions">
-    <div class="modal-box" style="max-width:720px;">
+    <div class="modal-box" style="max-width:740px;">
+      <div class="sheet-handle"></div>
       <div class="modal-header">
         <div class="modal-title">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           <span>Daily Hero Missions</span>
         </div>
         <button class="btn btn-ghost btn-sm" data-close-modal="modal-missions">Close</button>
       </div>
       <div class="modal-body">
-        <p style="font-size:13px;color:#94a3b8;margin-bottom:14px;">Complete daily challenges to earn bonus coins for Muhib's Costume Shop. Progress auto-saves to IndexedDB!</p>
+        <p style="font-size:12.5px;color:#94a3b8;margin-bottom:12px;">Complete daily challenges to earn bonus coins for Muhib's Costume Shop. Progress auto-saves to IndexedDB.</p>
         <div class="card-grid" id="missions-grid"></div>
       </div>
     </div>
@@ -774,9 +1243,10 @@
   <!-- FIELD GUIDE / BESTIARY MODAL -->
   <div class="overlay" id="modal-guide">
     <div class="modal-box">
+      <div class="sheet-handle"></div>
       <div class="modal-header">
         <div class="modal-title">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
           <span>Muhib's Field Guide &amp; Bestiary</span>
         </div>
         <button class="btn btn-ghost btn-sm" data-close-modal="modal-guide">Close</button>
@@ -788,12 +1258,13 @@
   <!-- SHOP MODAL -->
   <div class="overlay" id="modal-shop">
     <div class="modal-box">
+      <div class="sheet-handle"></div>
       <div class="modal-header">
         <div class="modal-title">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
-          <span>Muhib's Costume &amp; Upgrade Shop</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+          <span>Costume &amp; Upgrade Shop</span>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
           <div class="hud-pill">
             <svg viewBox="0 0 24 24" fill="#f59e0b"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="#fde047"/></svg>
             <span id="shop-coins">0</span>
@@ -802,29 +1273,32 @@
         </div>
       </div>
       <div class="modal-body">
-        <h3 style="font-size:13px;text-transform:uppercase;color:#94a3b8;margin-bottom:10px;letter-spacing:0.05em;">Funny Costumes</h3>
-        <div class="card-grid" id="shop-skins-grid" style="margin-bottom:18px;"></div>
-        <h3 style="font-size:13px;text-transform:uppercase;color:#94a3b8;margin-bottom:10px;letter-spacing:0.05em;">Permanent Hero Upgrades</h3>
+        <h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;letter-spacing:0.05em;">Funny Costumes (Custom Visual Gear)</h3>
+        <div class="card-grid" id="shop-skins-grid" style="margin-bottom:16px;"></div>
+        <h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;letter-spacing:0.05em;">Permanent Hero Upgrades</h3>
         <div class="card-grid" id="shop-upgrades-grid"></div>
       </div>
     </div>
   </div>
 
-  <!-- TROPHIES & LEADERBOARD MODAL -->
+  <!-- TROPHIES, CAREER STATS & LEADERBOARD MODAL -->
   <div class="overlay" id="modal-trophies">
     <div class="modal-box">
+      <div class="sheet-handle"></div>
       <div class="modal-header">
         <div class="modal-title">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.2"><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/><path d="M4 22h16"/></svg>
-          <span>Trophies &amp; High Scores</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.2"><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/><path d="M4 22h16"/></svg>
+          <span>Career Stats, Trophies &amp; Ranks</span>
         </div>
         <button class="btn btn-ghost btn-sm" data-close-modal="modal-trophies">Close</button>
       </div>
       <div class="modal-body">
-        <h3 style="font-size:13px;text-transform:uppercase;color:#94a3b8;margin-bottom:10px;letter-spacing:0.05em;">Achievements (<span id="trophy-count">0/15</span>)</h3>
-        <div class="card-grid" id="trophies-grid" style="margin-bottom:20px;"></div>
-        <h3 style="font-size:13px;text-transform:uppercase;color:#94a3b8;margin-bottom:10px;letter-spacing:0.05em;">IndexedDB Local Leaderboard</h3>
-        <div style="overflow-x:auto;background:var(--bg-card);border-radius:12px;border:1px solid var(--border-soft);">
+        <h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;letter-spacing:0.05em;">Career Stats</h3>
+        <div class="stats-strip" id="career-stats-grid" style="margin-bottom:16px;"></div>
+        <h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;letter-spacing:0.05em;">Achievements (<span id="trophy-count">0/15</span>)</h3>
+        <div class="card-grid" id="trophies-grid" style="margin-bottom:18px;"></div>
+        <h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;letter-spacing:0.05em;">IndexedDB Local Leaderboard</h3>
+        <div style="overflow-x:auto;background:var(--bg-card);border-radius:14px;border:1px solid var(--border-soft);">
           <table class="data-table">
             <thead>
               <tr><th>#</th><th>Player</th><th>Mode / Level</th><th>Score</th><th>Time</th><th>Date</th></tr>
@@ -839,32 +1313,49 @@
   <!-- LEVEL STUDIO MODAL -->
   <div class="overlay" id="modal-studio">
     <div class="modal-box" style="max-width:980px;">
+      <div class="sheet-handle"></div>
       <div class="modal-header">
         <div class="modal-title">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          <span>Level Studio — Create, Edit &amp; Save to IndexedDB</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Level Studio — Build, Test &amp; Share</span>
         </div>
         <button class="btn btn-ghost btn-sm" data-close-modal="modal-studio">Close</button>
       </div>
       <div class="modal-body">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center;">
-          <input type="text" id="studio-name" value="Muhib's Wacky Stage" placeholder="Level Name" maxlength="32" style="flex:1;min-width:180px;">
-          <select id="studio-theme">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;">
+          <input type="text" id="studio-name" value="Muhib's Wacky Stage" placeholder="Level Name" maxlength="32" style="flex:1;min-width:160px;">
+          <select id="studio-theme" aria-label="Stage Theme">
             <option value="0">Wacky Meadow</option>
             <option value="1">Cheese Caverns</option>
             <option value="2">Snow-Cone Peaks</option>
             <option value="3">Spicy Lava Kitchen</option>
             <option value="4">Sky-High Fortress</option>
           </select>
+          <select id="studio-template" aria-label="Quick Template">
+            <option value="">Load Preset...</option>
+            <option value="flat">Flat Ground</option>
+            <option value="obstacle">Obstacle Course</option>
+            <option value="sky">Sky Islands</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="btn-studio-undo">Undo</button>
           <button class="btn btn-primary btn-sm" id="btn-studio-test">Play Test</button>
           <button class="btn btn-gold btn-sm" id="btn-studio-save">Save to DB</button>
-          <button class="btn btn-ghost btn-sm" id="btn-studio-clear">Reset Grid</button>
+          <button class="btn btn-ghost btn-sm" id="btn-studio-clear">Reset</button>
         </div>
         <div class="studio-toolbar" id="studio-palette"></div>
         <div id="studio-canvas-wrap">
           <canvas id="studio-canvas" width="1440" height="360"></canvas>
         </div>
-        <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Click, drag, or touch-drag to paint tiles &amp; enemies. Scroll horizontally to design a longer stage.</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:11.5px;color:#94a3b8;margin-bottom:10px;">
+          <span id="studio-status">Tap or drag to paint tiles &amp; enemies. Scroll horizontally for longer stages.</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-ghost btn-sm" id="btn-studio-export-one">Export Stage JSON</button>
+            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+              Import Stage
+              <input type="file" id="input-studio-import-one" accept=".json" style="display:none;">
+            </label>
+          </div>
+        </div>
         <h4 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;">Saved Custom Levels</h4>
         <div class="levels-grid" id="studio-saved-list"></div>
       </div>
@@ -874,10 +1365,11 @@
   <!-- SETTINGS & INDEXEDDB MODAL -->
   <div class="overlay" id="modal-settings">
     <div class="modal-box" style="max-width:700px;">
+      <div class="sheet-handle"></div>
       <div class="modal-header">
         <div class="modal-title">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33"/></svg>
-          <span>Settings, Difficulty &amp; IndexedDB Manager</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33"/></svg>
+          <span>Settings, Controls &amp; IndexedDB</span>
         </div>
         <button class="btn btn-ghost btn-sm" data-close-modal="modal-settings">Close</button>
       </div>
@@ -888,6 +1380,13 @@
             <div class="setting-sub">Shown on leaderboard &amp; in-game banners</div>
           </div>
           <input type="text" id="set-player-name" value="Muhib Ullah" maxlength="20">
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Fullscreen Display</div>
+            <div class="setting-sub">Expand game to fill your entire screen</div>
+          </div>
+          <button class="btn btn-blue btn-sm" id="set-fullscreen-btn">Enter Fullscreen</button>
         </div>
         <div class="setting-row">
           <div>
@@ -902,8 +1401,40 @@
         </div>
         <div class="setting-row">
           <div>
+            <div class="setting-label">Auto-Run Forward (Runner Mode)</div>
+            <div class="setting-sub">Muhib runs forward automatically — great for one-handed mobile play (hold Left to brake)</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="set-autorun-toggle">OFF</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Auto-Fire Spicy Fireballs</div>
+            <div class="setting-sub">Automatically shoots fireballs when Spicy Power is active</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="set-autofire-toggle">OFF</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Double-Jump Assist</div>
+            <div class="setting-sub">Allow an extra mid-air flutter jump for easier platforming</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="set-doublejump-toggle">OFF</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Game Speed</div>
+            <div class="setting-sub">Adjust physics speed for chill practice or turbo speedruns</div>
+          </div>
+          <select id="set-gamespeed">
+            <option value="0.75">0.75x (Slow / Chill)</option>
+            <option value="1">1.0x (Normal)</option>
+            <option value="1.25">1.25x (Turbo)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div>
             <div class="setting-label">Sound Effects (SFX Only, No Music)</div>
-            <div class="setting-sub">Procedural funny boings, ground-pounds &amp; chimes</div>
+            <div class="setting-sub">Procedural boings, ground-pounds, chimes &amp; warnings</div>
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
             <input type="range" id="set-sfx-vol" min="0" max="100" value="75">
@@ -912,10 +1443,52 @@
         </div>
         <div class="setting-row">
           <div>
+            <div class="setting-label">Mobile Haptic Vibration</div>
+            <div class="setting-sub">Subtle tactile pulse on jump, stomp &amp; slam (supported phones)</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="set-haptics-toggle">ON</button>
+        </div>
+        <div class="setting-row">
+          <div>
             <div class="setting-label">On-Screen Touch Controls</div>
-            <div class="setting-sub">Show virtual D-Pad, Ground-Pound, Jump &amp; Fire buttons</div>
+            <div class="setting-sub">Show virtual D-Pad, Slam, Jump &amp; Fire buttons</div>
           </div>
           <button class="btn btn-ghost btn-sm" id="set-touch-toggle">AUTO</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Left-Handed Touch Layout</div>
+            <div class="setting-sub">Swap D-Pad to right thumb and Jump/Fire to left thumb</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="set-lefthanded-toggle">OFF</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Touch Button Size &amp; Opacity</div>
+            <div class="setting-sub">Customize mobile virtual controller ergonomics</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <select id="set-touch-size" aria-label="Touch Button Size">
+              <option value="compact">Compact</option>
+              <option value="medium">Medium</option>
+              <option value="large">Large</option>
+            </select>
+            <input type="range" id="set-touch-opacity" min="30" max="100" value="95" aria-label="Touch Opacity">
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Screen Shake Effects</div>
+            <div class="setting-sub">Camera impact shake on Ground-Pound, brick smash &amp; boss hits</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="set-shake-toggle">ON</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Show Progress Bar &amp; Speedrun Clock</div>
+            <div class="setting-sub">Toggle extra HUD indicators for a cleaner view</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="set-hudextras-toggle">ON</button>
         </div>
         <div class="setting-row">
           <div>
@@ -927,12 +1500,12 @@
         <div class="setting-row">
           <div>
             <div class="setting-label">Telemetry &amp; Hitbox Overlay</div>
-            <div class="setting-sub">Show FPS, physics velocity, and entity hitboxes</div>
+            <div class="setting-sub">Show FPS, physics velocity, scale &amp; entity hitboxes</div>
           </div>
           <button class="btn btn-ghost btn-sm" id="set-debug-toggle">OFF</button>
         </div>
 
-        <h3 style="font-size:13px;text-transform:uppercase;color:#94a3b8;margin:16px 0 8px;">IndexedDB Storage Inspector</h3>
+        <h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin:14px 0 8px;">IndexedDB Storage Inspector</h3>
         <div class="setting-row" style="flex-direction:column;align-items:stretch;">
           <div id="db-inspector-stats" style="font-size:12px;color:#cbd5e1;line-height:1.6;">Loading IndexedDB stats...</div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
@@ -952,8 +1525,8 @@
           </div>
         </div>
 
-        <div style="margin-top:14px;padding:12px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);border-radius:12px;font-size:12px;color:#cbd5e1;line-height:1.6;">
-          <strong>Keyboard Controls:</strong> Arrow Keys or A/D to Move &bull; Space / W / Up to Jump &bull; Down / S to Crouch (on ground) or Ground-Pound (in air!) &bull; X / Shift / F for Spicy Fireball &bull; P or Esc to Pause &bull; R to Restart.
+        <div style="margin-top:12px;padding:12px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);border-radius:14px;font-size:12px;color:#cbd5e1;line-height:1.6;">
+          <strong>Desktop &amp; Gamepad Controls:</strong> Arrow Keys / A,D to Move &bull; Space / W / Up to Jump (and Wall-Jump!) &bull; Down / S to Crouch or Air Ground-Pound &bull; X / Shift / F for Spicy Fireball &bull; P / Esc to Pause &bull; R to Restart. Bluetooth/USB Gamepads supported automatically.
         </div>
       </div>
     </div>
@@ -961,12 +1534,12 @@
 
   <!-- PAUSE / LEVEL COMPLETE / GAME OVER MODAL -->
   <div class="overlay" id="modal-state">
-    <div class="modal-box" style="max-width:450px;text-align:center;">
+    <div class="modal-box" style="max-width:440px;text-align:center;">
       <div class="modal-header" style="justify-content:center;">
         <div class="modal-title" id="state-title">PAUSED</div>
       </div>
       <div class="modal-body">
-        <p id="state-subtitle" style="font-size:14px;color:#cbd5e1;margin-bottom:14px;line-height:1.5;"></p>
+        <p id="state-subtitle" style="font-size:13.5px;color:#cbd5e1;margin-bottom:14px;line-height:1.5;"></p>
         <div id="state-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;"></div>
         <div style="display:flex;flex-direction:column;gap:8px;" id="state-actions"></div>
       </div>
@@ -981,7 +1554,7 @@
   'use strict';
 
   /* =========================================================================
-     UTILITIES: SECURITY & FORMATTING
+     UTILITIES: SECURITY, FORMATTING & HAPTICS
      ========================================================================= */
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -1005,6 +1578,18 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
+  function formatCoins() {
+    if (AppState.profile?.cheatUnlimited) return '∞';
+    return String(AppState.profile?.bankCoins ?? 0);
+  }
+
+  function triggerHaptic(ms = 12) {
+    if (!AppState.profile?.settings?.hapticsEnabled) return;
+    try {
+      if (navigator.vibrate) navigator.vibrate(ms);
+    } catch {}
+  }
+
   /* =========================================================================
      MODULE 1: SVG ICON REGISTRY (ZERO UNICODE EMOJIS)
      ========================================================================= */
@@ -1018,7 +1603,9 @@
     heart: '<svg viewBox="0 0 24 24" fill="#ef4444"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.8"><polyline points="20 6 9 17 4 12"/></svg>',
     sfxOn: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>',
-    sfxOff: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'
+    sfxOff: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>',
+    fsEnter: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>',
+    fsExit: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>'
   };
 
   /* =========================================================================
@@ -1066,6 +1653,10 @@
 
       switch (type) {
         case 'jump': tone(220, 560, 0.14, 'triangle', 0, 1.1); break;
+        case 'walljump':
+          tone(280, 680, 0.12, 'triangle', 0, 1.0);
+          tone(420, 820, 0.09, 'sine', 0.04, 0.7);
+          break;
         case 'spring':
           tone(180, 920, 0.24, 'sine', 0, 1.2);
           tone(360, 1100, 0.18, 'triangle', 0.05, 0.7);
@@ -1107,13 +1698,16 @@
           tone(140, 55, 0.22, 'sawtooth', 0, 1.3);
           tone(500, 180, 0.16, 'square', 0.04, 0.9);
           break;
+        case 'bossIntro':
+          tone(110, 75, 0.25, 'sawtooth', 0, 1.2);
+          tone(146, 95, 0.25, 'sawtooth', 0.2, 1.2);
+          break;
+        case 'warn': tone(880, 660, 0.08, 'square', 0, 0.65); break;
         case 'checkpoint':
           tone(587, 587, 0.09, 'triangle', 0, 0.9);
           tone(880, 880, 0.22, 'triangle', 0.09, 1.0);
           break;
-        case 'flag':
-          tone(880, 440, 0.45, 'triangle', 0, 0.9);
-          break;
+        case 'flag': tone(880, 440, 0.45, 'triangle', 0, 0.9); break;
         case 'win':
           [523, 659, 784, 1046, 784, 1046].forEach((f, i) =>
             tone(f, f, i === 5 ? 0.35 : 0.1, 'triangle', i * 0.1, 1.0)
@@ -1315,11 +1909,11 @@
 
   const SKINS = [
     { id: 'classic', name: 'Classic Muhib', desc: 'Red hero cap, blue overalls, maximum goofiness.', cost: 0, hat: '#ef4444', shirt: '#ef4444', overalls: '#2563eb', accent: '#fde047' },
-    { id: 'pajama', name: 'Pajama Muhib', desc: 'Polka-dot nightcap for sleepy speedrunning.', cost: 40, hat: '#38bdf8', shirt: '#7dd3fc', overalls: '#1d4ed8', accent: '#ffffff' },
+    { id: 'pajama', name: 'Pajama Muhib', desc: 'Floppy pom-pom nightcap for sleepy speedrunning.', cost: 40, hat: '#38bdf8', shirt: '#7dd3fc', overalls: '#1d4ed8', accent: '#ffffff' },
     { id: 'chef', name: 'Chef Muhib', desc: 'Tall wobbly toque & spicy kitchen swagger.', cost: 80, hat: '#ffffff', shirt: '#f8fafc', overalls: '#dc2626', accent: '#f59e0b' },
-    { id: 'ninja', name: 'Ninja Muhib', desc: 'Stealthy dark tunic with dramatic eyebrows.', cost: 130, hat: '#1e293b', shirt: '#334155', overalls: '#0f172a', accent: '#ef4444' },
-    { id: 'disco', name: 'Disco Muhib', desc: 'Funky star shades and groovy sparkle energy.', cost: 180, hat: '#a855f7', shirt: '#ec4899', overalls: '#f59e0b', accent: '#38bdf8' },
-    { id: 'king', name: 'King Muhib', desc: 'Golden crown & royal cape for the true champion!', cost: 250, hat: '#facc15', shirt: '#7e22ce', overalls: '#eab308', accent: '#ef4444' }
+    { id: 'ninja', name: 'Ninja Muhib', desc: 'Stealthy mask & flowing red headband.', cost: 130, hat: '#1e293b', shirt: '#334155', overalls: '#0f172a', accent: '#ef4444' },
+    { id: 'disco', name: 'Disco Muhib', desc: 'Funky neon shades & groovy sparkle aura.', cost: 180, hat: '#a855f7', shirt: '#ec4899', overalls: '#f59e0b', accent: '#38bdf8' },
+    { id: 'king', name: 'King Muhib', desc: 'Golden crown & royal flowing cape for the champion!', cost: 250, hat: '#facc15', shirt: '#7e22ce', overalls: '#eab308', accent: '#ef4444' }
   ];
 
   const UPGRADES = [
@@ -1360,14 +1954,33 @@
       id: 'main',
       playerName: 'Muhib Ullah',
       bankCoins: 0,
+      cheatUnlimited: false,
       equippedSkin: 'classic',
       unlockedSkins: ['classic'],
       upgrades: {},
+      lastDailyBonus: '',
+      career: {
+        totalKills: 0,
+        totalCoins: 0,
+        bossesDefeated: 0,
+        bestCombo: 0,
+        bestEndlessStreak: 0
+      },
       settings: {
         difficulty: 'classic',
+        autoRun: false,
+        autoFire: false,
+        doubleJump: false,
+        gameSpeed: 1,
         sfxEnabled: true,
         sfxVolume: 75,
+        hapticsEnabled: true,
         touchMode: 'auto',
+        leftHanded: false,
+        touchSize: 'medium',
+        touchOpacity: 95,
+        screenShake: true,
+        hudExtras: true,
         unlockAll: false,
         debugOverlay: false
       }
@@ -1389,9 +2002,6 @@
      MODULE 5: 20-LEVEL DETERMINISTIC ARCHITECT + BOSS ARENAS
      ========================================================================= */
   const TILE = 40;
-  // Tiles: '.' empty, 'G' ground, 'I' ice, 'B' brick, '?' coin-block, 'P' powerup-block,
-  // 'H' 1-UP block, 'U' used-block, 'T' pipe-top, 'p' pipe-body, 'S' spring,
-  // 'L' lava, 'C' coin, '*' star-coin, 'K' checkpoint, 'k' active checkpoint, 'F' flagpole
 
   function createSeededRng(seed) {
     let s = seed % 2147483647;
@@ -1421,7 +2031,6 @@
       grid[14][x] = groundChar;
     }
 
-    // Starter powerup & coin trio
     grid[9][5] = 'B';
     grid[9][6] = 'P';
     grid[9][7] = 'B';
@@ -1535,7 +2144,7 @@
       }
       grid[12][flagX] = 'F';
     } else {
-      // BOSS STAGE (-4)
+      // BOSS STAGE (-4) — Full-height right boundary prevents jump-over softlock
       for (let x = 11; x < 34; x += 6) {
         grid[9][x] = '?';
         grid[9][x + 1] = 'B';
@@ -1553,7 +2162,7 @@
       for (let px = 55; px <= 58; px++) grid[9][px] = 'B';
       grid[12][43] = 'S';
       grid[12][61] = 'S';
-      for (let wy = 4; wy <= 12; wy++) grid[wy][65] = 'B';
+      for (let wy = 0; wy <= 12; wy++) grid[wy][65] = 'B';
 
       enemies.push({
         type: 'boss',
@@ -1574,16 +2183,18 @@
     };
   }
 
-  function buildEndlessLevel() {
-    const rng = createSeededRng(Date.now());
+  function buildEndlessLevel(streak = 0) {
+    const rng = createSeededRng(Date.now() + streak * 313);
     const rows = 15;
-    const cols = 210;
+    const cols = 190 + Math.min(80, streak * 15);
     const grid = Array.from({ length: rows }, () => Array(cols).fill('.'));
     const enemies = [];
     const movers = [];
+    const worldIdx = streak % 5;
+    const groundChar = worldIdx === 2 ? 'I' : 'G';
     for (let x = 0; x < cols; x++) {
-      grid[13][x] = 'G';
-      grid[14][x] = 'G';
+      grid[13][x] = groundChar;
+      grid[14][x] = groundChar;
     }
     grid[9][6] = 'P';
     let x = 12;
@@ -1591,7 +2202,11 @@
       const r = Math.floor(rng() * 5);
       if (r === 0) {
         const g = 2 + Math.floor(rng() * 2);
-        for (let i = 0; i < g; i++) { grid[13][x + i] = '.'; grid[14][x + i] = '.'; grid[9][x + i] = 'C'; }
+        for (let i = 0; i < g; i++) {
+          grid[13][x + i] = worldIdx === 3 ? 'L' : '.';
+          grid[14][x + i] = worldIdx === 3 ? 'L' : '.';
+          grid[9][x + i] = 'C';
+        }
         x += g + 4;
       } else if (r === 1) {
         grid[12][x] = 'S';
@@ -1615,9 +2230,14 @@
     }
     grid[12][cols - 6] = 'F';
     return {
-      index: -1, levelId: 'ENDLESS', name: 'Endless Chaos Run',
-      worldIdx: Math.floor(Math.random() * 5),
-      isBoss: false, isEndless: true, rows, cols, grid, enemies, movers, timeLimit: 400
+      index: -1,
+      levelId: `RUN #${streak + 1}`,
+      name: `Endless Chaos Stage ${streak + 1}`,
+      worldIdx,
+      isBoss: false,
+      isEndless: true,
+      endlessTier: streak,
+      rows, cols, grid, enemies, movers, timeLimit: 360
     };
   }
 
@@ -1642,6 +2262,7 @@
       AppState.profile = {
         ...def,
         ...prof,
+        career: { ...def.career, ...(prof.career || {}) },
         settings: { ...def.settings, ...(prof.settings || {}) },
         upgrades: { ...(prof.upgrades || {}) },
         unlockedSkins: Array.isArray(prof.unlockedSkins) ? prof.unlockedSkins : ['classic']
@@ -1684,6 +2305,27 @@
   async function saveProfile() {
     await DB.put('profiles', AppState.profile);
     syncTitleScreen();
+  }
+
+  async function activateSecretCheat() {
+    AppState.profile.cheatUnlimited = true;
+    AppState.profile.bankCoins = Math.max(AppState.profile.bankCoins || 0, 999999);
+    AppState.profile.settings.unlockAll = true;
+    AppState.profile.unlockedSkins = SKINS.map(s => s.id);
+    for (const u of UPGRADES) {
+      AppState.profile.upgrades[u.id] = true;
+    }
+    for (let i = 0; i < 20; i++) {
+      const lid = `${Math.floor(i / 4) + 1}-${(i % 4) + 1}`;
+      const prev = AppState.progress[lid] || { levelId: lid, unlocked: true, completed: false, bestScore: 0, bestTimeMs: 0, stars: 0 };
+      const updated = { ...prev, unlocked: true };
+      AppState.progress[lid] = updated;
+      await DB.put('levelProgress', updated);
+    }
+    await saveProfile();
+    SFX.play('oneup');
+    triggerHaptic(50);
+    showToast('SECRET CHEAT UNLOCKED! Unlimited Coins, All 20 Levels & Full Shop!', ICONS.crown);
   }
 
   async function incrementMission(metric, amount = 1) {
@@ -1742,23 +2384,24 @@
     const container = document.getElementById('toast-container');
     const el = document.createElement('div');
     el.className = 'toast';
-    el.innerHTML = `<span style="width:20px;height:20px;flex-shrink:0;display:flex;">${iconHtml}</span><span>${escapeHtml(message)}</span>`;
+    el.innerHTML = `<span style="width:19px;height:19px;flex-shrink:0;display:flex;">${iconHtml}</span><span>${escapeHtml(message)}</span>`;
     container.appendChild(el);
     setTimeout(() => {
       el.style.opacity = '0';
-      el.style.transform = 'translateX(20px)';
+      el.style.transform = 'translateY(-10px)';
       el.style.transition = 'all 0.25s';
       setTimeout(() => el.remove(), 260);
-    }, 3200);
+    }, 3000);
   }
 
   /* =========================================================================
-     MODULE 7: GAME ENGINE (FIXED TIMESTEP + GROUND POUND + FLAGPOLE + BOSSES)
+     MODULE 7: GAME ENGINE (RESPONSIVE CAMERA + WALL-JUMP + GROUND-POUND + BOSSES)
      ========================================================================= */
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
 
   const Input = { left: false, right: false, down: false, downPressed: false, jump: false, jumpPressed: false, firePressed: false };
+  const GamepadPrev = { left: false, right: false, jump: false, fire: false, down: false, pause: false };
 
   function resetInputs() {
     Input.left = false;
@@ -1776,11 +2419,13 @@
     level: null,
     world: WORLDS[0],
     cameraX: 0,
+    viewScale: 1,
     shakeTime: 0,
     timer: 300,
     elapsedMs: 0,
     score: 0,
     runCoins: 0,
+    collectedStars: new Set(),
     starsCollected: 0,
     lives: 5,
     combo: 0,
@@ -1791,10 +2436,13 @@
     items: [],
     fireballs: [],
     particles: [],
+    shockwaves: [],
+    blockBumps: {},
     popups: [],
     bgParticles: [],
     movers: [],
     boss: null,
+    bossIntroShown: false,
     bossDefeated: false,
     flagSlide: null,
     pendingTimers: [],
@@ -1824,9 +2472,10 @@
 
   function getDiffConfig() {
     const d = AppState.profile.settings.difficulty || 'classic';
-    if (d === 'casual') return { baseLives: 7, enemySpeed: 0.85, scoreMult: 1.0 };
-    if (d === 'chaos') return { baseLives: 3, enemySpeed: 1.28, scoreMult: 1.5 };
-    return { baseLives: 5, enemySpeed: 1.0, scoreMult: 1.0 };
+    const endlessBoost = Game.level?.isEndless ? Math.min(0.45, (Game.level.endlessTier || 0) * 0.08) : 0;
+    if (d === 'casual') return { baseLives: 7, enemySpeed: 0.85 + endlessBoost, scoreMult: 1.0 };
+    if (d === 'chaos') return { baseLives: 3, enemySpeed: 1.28 + endlessBoost, scoreMult: 1.5 };
+    return { baseLives: 5, enemySpeed: 1.0 + endlessBoost, scoreMult: 1.0 };
   }
 
   function addScore(basePoints) {
@@ -1835,15 +2484,38 @@
     return pts;
   }
 
+  function awardRunCoin(amount = 1) {
+    Game.runCoins += amount;
+    AppState.profile.bankCoins += amount;
+    AppState.profile.career.totalCoins = (AppState.profile.career.totalCoins || 0) + amount;
+    incrementMission('coins', amount);
+    if (AppState.profile.bankCoins >= 100) unlockAchievement('coin_100');
+    if (Game.runCoins >= 100) {
+      Game.runCoins -= 100;
+      Game.lives++;
+      SFX.play('oneup');
+      triggerHaptic(30);
+      if (Game.player) addPopup(Game.player.x + 15, Game.player.y - 26, '100 COINS! 1-UP!', '#4ade80');
+    }
+  }
+
+  function recordKill() {
+    AppState.profile.career.totalKills = (AppState.profile.career.totalKills || 0) + 1;
+    incrementMission('kills', 1);
+  }
+
   function createPlayer(x, y) {
     const startBig = !!AppState.profile.upgrades.startBig;
+    const h = startBig ? 48 : 34;
     return {
       x, y,
       w: 30,
-      h: startBig ? 48 : 34,
+      h,
       vx: 0, vy: 0,
       facing: 1,
       onGround: false,
+      wallDir: 0,
+      airJumpsLeft: 1,
       crouching: false,
       groundPounding: false,
       coyoteTimer: 0,
@@ -1858,7 +2530,7 @@
   }
 
   function addPopup(x, y, text, color = '#fde047') {
-    Game.popups.push({ x, y, text, color, vy: -1.4, life: 54, maxLife: 54 });
+    Game.popups.push({ x, y, text, color, vy: -1.35, life: 54, maxLife: 54 });
   }
 
   function spawnParticles(x, y, color, count = 8, speed = 4) {
@@ -1874,6 +2546,14 @@
         life: 24 + Math.random() * 20
       });
     }
+  }
+
+  function showBossBanner(name) {
+    const el = document.getElementById('boss-banner');
+    document.getElementById('boss-banner-name').textContent = name;
+    el.classList.add('show');
+    SFX.play('bossIntro');
+    scheduleTimer(() => el.classList.remove('show'), 2200);
   }
 
   function initBgParticles() {
@@ -1898,29 +2578,51 @@
     };
   }
 
+  function computeViewportMetrics() {
+    const dpr = window.devicePixelRatio || 1;
+    const W = canvas.width / dpr;
+    const H = canvas.height / dpr;
+    const rows = Game.level ? Game.level.rows : 15;
+    const levelH = rows * TILE; // 600px
+    // Scale so full vertical playfield fits on mobile landscape & portrait without clipping top rows
+    const scaleByH = H / levelH;
+    const minHorizTiles = W < 540 ? 11.5 : 15;
+    const scaleByW = W / (minHorizTiles * TILE);
+    const scale = Math.max(0.48, Math.min(1.35, Math.min(scaleByH, scaleByW)));
+    Game.viewScale = scale;
+    return { dpr, W, H, scale, viewW: W / scale, viewH: H / scale, levelH };
+  }
+
   function startLevel(levelObj, resetRun = true) {
     clearPendingTimers();
     resetInputs();
+    document.getElementById('boss-banner').classList.remove('show');
 
     if (resetRun || !Game.sourceLevel) {
       Game.sourceLevel = cloneLevelData(levelObj);
       const diff = getDiffConfig();
-      Game.lives = diff.baseLives + (AppState.profile.upgrades.extraLife ? 2 : 0);
+      Game.lives = AppState.profile.cheatUnlimited ? 99 : (diff.baseLives + (AppState.profile.upgrades.extraLife ? 2 : 0));
       Game.score = 0;
       Game.runCoins = 0;
+      Game.collectedStars = new Set();
       Game.starsCollected = 0;
       Game.elapsedMs = 0;
       Game.checkpoint = null;
     }
 
-    // Always instantiate cleanly from pristine sourceLevel
     Game.level = cloneLevelData(Game.sourceLevel);
-    // If respawning at checkpoint, mark checkpoint already active so it doesn't re-trigger
+
+    // Strip already-collected star-coins on checkpoint respawn (fixes Bug #1)
+    for (const key of Game.collectedStars) {
+      const [sx, sy] = key.split(',').map(Number);
+      if (Game.level.grid[sy] && Game.level.grid[sy][sx] === '*') {
+        Game.level.grid[sy][sx] = '.';
+      }
+    }
     if (Game.checkpoint) {
-      const cTx = Math.floor(Game.checkpoint.x / TILE);
-      const cTy = Math.floor(Game.checkpoint.y / TILE) + 1;
-      if (Game.level.grid[cTy] && Game.level.grid[cTy][cTx] === 'K') {
-        Game.level.grid[cTy][cTx] = 'k';
+      const { tx, ty } = Game.checkpoint;
+      if (Game.level.grid[ty] && Game.level.grid[ty][tx] === 'K') {
+        Game.level.grid[ty][tx] = 'k';
       }
     }
 
@@ -1933,15 +2635,20 @@
     Game.fireballs = [];
     Game.enemyProjectiles = [];
     Game.particles = [];
+    Game.shockwaves = [];
+    Game.blockBumps = {};
     Game.popups = [];
     Game.flagSlide = null;
     Game.boss = null;
+    Game.bossIntroShown = false;
     Game.bossDefeated = false;
 
-    const spawnX = Game.checkpoint ? Game.checkpoint.x : 2 * TILE;
-    const spawnY = Game.checkpoint ? Game.checkpoint.y : 10 * TILE;
+    const startBig = !!AppState.profile.upgrades.startBig;
+    const spawnH = startBig ? 48 : 34;
+    const spawnX = Game.checkpoint ? Game.checkpoint.tx * TILE : 2 * TILE;
+    const spawnY = Game.checkpoint ? ((Game.checkpoint.ty + 1) * TILE - spawnH) : (13 * TILE - spawnH);
     Game.player = createPlayer(spawnX, spawnY);
-    Game.cameraX = Math.max(0, spawnX - 240);
+    Game.cameraX = Math.max(0, spawnX - 180);
 
     const spdMult = getDiffConfig().enemySpeed;
     Game.movers = Game.level.movers.map(m => ({ ...m }));
@@ -1971,11 +2678,11 @@
     initBgParticles();
     hideAllOverlays();
     document.getElementById('hud').style.display = 'flex';
-    document.getElementById('level-progress-wrap').style.display = 'block';
+    applyHudAndTouchSettings();
     updateBossBar();
     updateHUD();
     const firstName = (AppState.profile.playerName || 'MUHIB').split(' ')[0].toUpperCase();
-    addPopup(Game.player.x, Game.player.y - 24, `GO ${firstName}!`, '#38bdf8');
+    addPopup(Game.player.x + 15, Game.player.y - 24, `GO ${firstName}!`, '#38bdf8');
   }
 
   function tileAt(tx, ty) {
@@ -1991,11 +2698,28 @@
   function setPlayerPower(newPower) {
     const p = Game.player;
     const oldH = p.h;
+    const targetH = newPower === 'small' ? 34 : 48;
     p.power = newPower;
-    p.crouching = false;
-    p.h = newPower === 'small' ? 34 : 48;
-    p.y -= (p.h - oldH);
-    p.scaleX = 1.25; p.scaleY = 0.78;
+    if (targetH > oldH) {
+      // Headroom check before growing (fixes Bug #3)
+      const headTy = Math.floor((p.y - (targetH - oldH)) / TILE);
+      const blocked = isSolid(tileAt(Math.floor((p.x + 3) / TILE), headTy)) ||
+                      isSolid(tileAt(Math.floor((p.x + p.w - 3) / TILE), headTy));
+      if (blocked) {
+        p.crouching = true;
+        p.h = 34;
+      } else {
+        p.crouching = false;
+        p.y -= (targetH - oldH);
+        p.h = targetH;
+      }
+    } else {
+      p.crouching = false;
+      p.y += (oldH - targetH);
+      p.h = targetH;
+    }
+    p.scaleX = 1.25;
+    p.scaleY = 0.78;
   }
 
   function bumpEnemiesAboveBlock(tx, ty) {
@@ -2007,10 +2731,11 @@
         e.dead = true;
         const pts = addScore(200);
         SFX.play('stomp');
+        triggerHaptic(18);
         spawnParticles(e.x + e.w / 2, e.y + e.h / 2, '#fde047', 10, 4);
         addPopup(e.x, e.y - 12, `BUMP KO! +${pts}`, '#38bdf8');
         unlockAchievement('brick_bump');
-        incrementMission('kills', 1);
+        recordKill();
       }
     }
   }
@@ -2019,19 +2744,17 @@
     const t = tileAt(tx, ty);
     const bx = tx * TILE + TILE / 2;
     const by = ty * TILE;
+    Game.blockBumps[`${tx},${ty}`] = 10;
     bumpEnemiesAboveBlock(tx, ty);
 
     if (t === '?' || t === 'P' || t === 'H') {
       Game.level.grid[ty][tx] = 'U';
       if (t === '?') {
         SFX.play('coin');
-        Game.runCoins++;
-        AppState.profile.bankCoins++;
+        awardRunCoin(1);
         const pts = addScore(100);
         spawnParticles(bx, by, '#facc15', 8, 3.5);
         addPopup(bx, by - 12, `+${pts}`, '#fde047');
-        incrementMission('coins', 1);
-        if (AppState.profile.bankCoins >= 100) unlockAchievement('coin_100');
       } else if (t === 'H') {
         SFX.play('powerup');
         Game.items.push({ type: 'oneup', x: tx * TILE + 5, y: ty * TILE - 32, w: 30, h: 30, vx: 1.5, vy: -4 });
@@ -2043,6 +2766,7 @@
         addPopup(bx, by - 16, pType === 'chili' ? 'SPICY CHILI!' : (pType === 'star' ? 'DISCO STAR!' : 'SUPER SAMOSA!'), '#fb923c');
       }
       Game.shakeTime = 5;
+      triggerHaptic(12);
     } else if (t === 'B') {
       if (Game.player.power !== 'small') {
         Game.level.grid[ty][tx] = '.';
@@ -2051,6 +2775,7 @@
         spawnParticles(bx, by + 20, Game.world.brickColor, 12, 5);
         addPopup(bx, by, 'SMASH!', '#fb923c');
         Game.shakeTime = 6;
+        triggerHaptic(16);
       } else {
         SFX.play('click');
         addPopup(bx, by - 8, 'BONK!', '#cbd5e1');
@@ -2061,6 +2786,7 @@
   function hurtPlayer() {
     const p = Game.player;
     if (p.invulnTimer > 0 || p.starTimer > 0 || p.dead) return;
+    triggerHaptic(35);
     if (p.power === 'fire') {
       setPlayerPower('big');
       p.invulnTimer = 95;
@@ -2086,6 +2812,7 @@
     p.vy = -10.5;
     p.vx = 0;
     SFX.play('hurt');
+    triggerHaptic(50);
     Game.shakeTime = 14;
     addPopup(p.x, p.y - 20, 'OH NOOO!', '#ef4444');
     Game.lives--;
@@ -2098,7 +2825,7 @@
         Game.mode = 'gameover';
         resetInputs();
         if (Game.level.isEndless) {
-          recordLeaderboard('Endless Chaos', Game.score, Game.elapsedMs);
+          recordLeaderboard(`Endless (Stage ${Game.endlessStreak + 1})`, Game.score, Game.elapsedMs);
           if (Game.score >= 500) unlockAchievement('endless_500');
         }
         showStateModal('GAME OVER', 'Even heroes trip over grumpy turnips! Ready for a comeback?', 'gameover');
@@ -2111,6 +2838,7 @@
     Game.mode = 'flagslide';
     resetInputs();
     SFX.play('flag');
+    triggerHaptic(22);
     const p = Game.player;
     p.vx = 0;
     p.vy = 0;
@@ -2128,6 +2856,7 @@
     Game.mode = 'victory';
     resetInputs();
     SFX.play('win');
+    triggerHaptic(40);
     const timeBonus = Math.floor(Game.timer) * 10;
     addScore(1000 + timeBonus);
     spawnParticles(Game.player.x, Game.player.y - 20, '#facc15', 26, 6);
@@ -2136,12 +2865,15 @@
 
     if (Game.level.isEndless) {
       Game.endlessStreak++;
+      if (Game.endlessStreak > (AppState.profile.career.bestEndlessStreak || 0)) {
+        AppState.profile.career.bestEndlessStreak = Game.endlessStreak;
+      }
       if (Game.score >= 500) unlockAchievement('endless_500');
       saveProfile();
       showToast(`Endless Stage ${Game.endlessStreak} Cleared! +1000 Bonus`, ICONS.trophy);
       scheduleTimer(() => {
         if (Game.mode !== 'victory') return;
-        const nextEndless = buildEndlessLevel();
+        const nextEndless = buildEndlessLevel(Game.endlessStreak);
         const keepScore = Game.score;
         const keepLives = Game.lives;
         const keepMs = Game.elapsedMs;
@@ -2149,7 +2881,7 @@
         Game.score = keepScore;
         Game.lives = keepLives;
         Game.elapsedMs = keepMs;
-      }, 1450);
+      }, 1400);
       return;
     }
 
@@ -2228,6 +2960,16 @@
       pt.life--;
       if (pt.life <= 0) Game.particles.splice(i, 1);
     }
+    for (let i = Game.shockwaves.length - 1; i >= 0; i--) {
+      const sw = Game.shockwaves[i];
+      sw.r += 7;
+      sw.life--;
+      if (sw.life <= 0) Game.shockwaves.splice(i, 1);
+    }
+    for (const k of Object.keys(Game.blockBumps)) {
+      Game.blockBumps[k]--;
+      if (Game.blockBumps[k] <= 0) delete Game.blockBumps[k];
+    }
     for (let i = Game.popups.length - 1; i >= 0; i--) {
       const pp = Game.popups[i];
       pp.y += pp.vy;
@@ -2236,7 +2978,42 @@
     }
   }
 
+  function pollGamepad() {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    const gp = pads && pads[0];
+    if (!gp) return;
+    const axX = gp.axes[0] || 0;
+    const axY = gp.axes[1] || 0;
+    const left = axX < -0.35 || gp.buttons[14]?.pressed;
+    const right = axX > 0.35 || gp.buttons[15]?.pressed;
+    const down = axY > 0.45 || gp.buttons[13]?.pressed;
+    const jump = !!(gp.buttons[0]?.pressed || gp.buttons[1]?.pressed);
+    const fire = !!(gp.buttons[2]?.pressed || gp.buttons[3]?.pressed);
+    const pause = !!gp.buttons[9]?.pressed;
+
+    if (Game.mode === 'playing') {
+      if (left !== GamepadPrev.left) Input.left = left;
+      if (right !== GamepadPrev.right) Input.right = right;
+      if (down && !GamepadPrev.down) Input.downPressed = true;
+      if (down !== GamepadPrev.down) Input.down = down;
+      if (jump && !GamepadPrev.jump) Input.jumpPressed = true;
+      if (jump !== GamepadPrev.jump) Input.jump = jump;
+      if (fire && !GamepadPrev.fire) Input.firePressed = true;
+      if (pause && !GamepadPrev.pause) pauseGame();
+    } else if (Game.mode === 'paused' && pause && !GamepadPrev.pause) {
+      hideAllOverlays();
+      Game.mode = 'playing';
+    }
+    GamepadPrev.left = left;
+    GamepadPrev.right = right;
+    GamepadPrev.jump = jump;
+    GamepadPrev.fire = fire;
+    GamepadPrev.down = down;
+    GamepadPrev.pause = pause;
+  }
+
   function stepPhysics() {
+    pollGamepad();
     if (Game.mode === 'flagslide') {
       stepFlagSlide();
       return;
@@ -2248,12 +3025,18 @@
 
     if (Game.frameCount % 60 === 0 && !p.dead) {
       Game.timer = Math.max(0, Game.timer - 1);
+      if (Game.timer > 0 && Game.timer <= 15) SFX.play('warn');
       if (Game.timer === 0) killPlayer();
     }
 
     if (Game.shakeTime > 0) Game.shakeTime--;
     if (p.invulnTimer > 0) p.invulnTimer--;
-    if (p.starTimer > 0) p.starTimer--;
+    if (p.starTimer > 0) {
+      p.starTimer--;
+      if (Game.frameCount % 4 === 0) {
+        spawnParticles(p.x + p.w / 2, p.y + p.h / 2, `hsl(${(Game.frameCount * 16) % 360},95%,60%)`, 1, 1.5);
+      }
+    }
     if (p.fireCooldown > 0) p.fireCooldown--;
 
     p.scaleX += (1 - p.scaleX) * 0.2;
@@ -2266,14 +3049,15 @@
       return;
     }
 
-    // Crouch (on ground) vs Ground-Pound (in air!)
+    // Crouch vs Ground-Pound
     if (!p.onGround && Input.downPressed && !p.groundPounding) {
       p.groundPounding = true;
       p.vx = 0;
-      p.vy = 13.8;
+      p.vy = 14.2;
       p.scaleX = 0.72;
       p.scaleY = 1.32;
       SFX.play('kick');
+      triggerHaptic(14);
       addPopup(p.x + p.w / 2, p.y - 10, 'SLAM!', '#38bdf8');
     }
     Input.downPressed = false;
@@ -2284,7 +3068,6 @@
       p.y += 14;
       p.h = 34;
     } else if (!wantCrouch && p.crouching) {
-      // Check headroom before standing back up
       const headTy = Math.floor((p.y - 14) / TILE);
       const blocked = isSolid(tileAt(Math.floor((p.x + 3) / TILE), headTy)) ||
                       isSolid(tileAt(Math.floor((p.x + p.w - 3) / TILE), headTy));
@@ -2295,14 +3078,15 @@
       }
     }
 
-    // Horizontal movement
-    const maxSpeed = p.starTimer > 0 ? 7.2 : (p.crouching ? 2.1 : 5.4);
-    const accel = p.onGround ? 0.65 : 0.42;
+    // Horizontal movement (supports Auto-Run Forward mode)
+    const maxSpeed = p.starTimer > 0 ? 7.2 : (p.crouching ? 2.1 : 5.5);
+    const accel = p.onGround ? 0.68 : 0.44;
+    const autoRight = !!AppState.profile.settings.autoRun && !Input.left && !p.crouching;
     if (!p.groundPounding) {
       if (Input.left) {
         p.vx = Math.max(-maxSpeed, p.vx - accel);
         p.facing = -1;
-      } else if (Input.right) {
+      } else if (Input.right || autoRight) {
         p.vx = Math.min(maxSpeed, p.vx + accel);
         p.facing = 1;
       } else {
@@ -2315,6 +3099,7 @@
     // Coyote time & jump buffer
     if (p.onGround) {
       p.coyoteTimer = 7;
+      p.airJumpsLeft = 1;
       Game.combo = 0;
     } else if (p.coyoteTimer > 0) {
       p.coyoteTimer--;
@@ -2327,41 +3112,66 @@
       p.jumpBuffer--;
     }
 
-    if (p.jumpBuffer > 0 && p.coyoteTimer > 0 && !p.groundPounding) {
+    // Normal Jump, Wall-Jump, or Double-Jump Assist
+    if (p.jumpBuffer > 0 && !p.groundPounding) {
       const boost = AppState.profile.upgrades.superJump ? 1.09 : 1.0;
-      p.vy = -12.4 * boost;
-      p.onGround = false;
-      p.coyoteTimer = 0;
-      p.jumpBuffer = 0;
-      p.scaleX = 0.78;
-      p.scaleY = 1.24;
-      SFX.play('jump');
-      spawnParticles(p.x + p.w / 2, p.y + p.h, '#e2e8f0', 5, 2.2);
+      if (p.coyoteTimer > 0) {
+        p.vy = -12.4 * boost;
+        p.onGround = false;
+        p.coyoteTimer = 0;
+        p.jumpBuffer = 0;
+        p.scaleX = 0.78;
+        p.scaleY = 1.24;
+        SFX.play('jump');
+        triggerHaptic(8);
+        spawnParticles(p.x + p.w / 2, p.y + p.h, '#e2e8f0', 5, 2.2);
+      } else if (p.wallDir !== 0 && p.vy > -2) {
+        p.vy = -11.4 * boost;
+        p.vx = -p.wallDir * 6.0;
+        p.facing = -p.wallDir;
+        p.jumpBuffer = 0;
+        p.scaleX = 0.76;
+        p.scaleY = 1.26;
+        SFX.play('walljump');
+        triggerHaptic(10);
+        spawnParticles(p.wallDir > 0 ? p.x + p.w : p.x, p.y + p.h / 2, '#e2e8f0', 6, 2.6);
+      } else if (AppState.profile.settings.doubleJump && p.airJumpsLeft > 0) {
+        p.airJumpsLeft--;
+        p.vy = -11.0 * boost;
+        p.jumpBuffer = 0;
+        p.scaleX = 0.8;
+        p.scaleY = 1.22;
+        SFX.play('walljump');
+        triggerHaptic(8);
+        spawnParticles(p.x + p.w / 2, p.y + p.h, '#38bdf8', 7, 2.8);
+      }
     }
 
     if (!Input.jump && p.vy < -5 && !p.groundPounding) {
       p.vy *= 0.84;
     }
 
-    // Fireball shooting
-    if (Input.firePressed) {
-      Input.firePressed = false;
-      if (p.power === 'fire' && p.fireCooldown <= 0 && Game.fireballs.length < 4) {
-        Game.fireballs.push({
-          x: p.x + (p.facing > 0 ? p.w : -10),
-          y: p.y + p.h * 0.45,
-          vx: p.facing * 8.2,
-          vy: -2.2,
-          r: 7,
-          bounces: 0
-        });
-        p.fireCooldown = 14;
-        SFX.play('fireball');
-      }
+    // Fireball shooting (manual OR Auto-Fire mode)
+    const wantFire = Input.firePressed || (AppState.profile.settings.autoFire && p.power === 'fire' && Game.frameCount % 26 === 0);
+    if (Input.firePressed) Input.firePressed = false;
+    if (wantFire && p.power === 'fire' && p.fireCooldown <= 0 && Game.fireballs.length < 4) {
+      Game.fireballs.push({
+        x: p.x + (p.facing > 0 ? p.w : -10),
+        y: p.y + p.h * 0.45,
+        vx: p.facing * 8.4,
+        vy: -2.2,
+        r: 7,
+        bounces: 0
+      });
+      p.fireCooldown = 14;
+      SFX.play('fireball');
+      triggerHaptic(8);
     }
 
-    // Gravity
-    p.vy = Math.min(15, p.vy + 0.56);
+    // Gravity (with gentle wall-slide cap)
+    const wallSliding = !p.onGround && !p.groundPounding && p.wallDir !== 0 && p.vy > 0 &&
+                        ((p.wallDir > 0 && Input.right) || (p.wallDir < 0 && Input.left));
+    p.vy = Math.min(wallSliding ? 2.6 : 15, p.vy + 0.56);
 
     // Move X + Tile Collision
     p.x += p.vx;
@@ -2369,23 +3179,33 @@
     const maxPx = Game.level.cols * TILE - p.w;
     if (p.x > maxPx) { p.x = maxPx; p.vx = 0; }
 
+    p.wallDir = 0;
     let leftTile = Math.floor(p.x / TILE);
     let rightTile = Math.floor((p.x + p.w - 0.1) / TILE);
-    let topTile = Math.floor((p.y + 2) / TILE);
-    let botTile = Math.floor((p.y + p.h - 2) / TILE);
+    let topTile = Math.floor((p.y + 3) / TILE);
+    let botTile = Math.floor((p.y + p.h - 3) / TILE);
 
     for (let ty = topTile; ty <= botTile; ty++) {
       if (p.vx > 0 && isSolid(tileAt(rightTile, ty))) {
         p.x = rightTile * TILE - p.w;
         p.vx = 0;
+        p.wallDir = 1;
       } else if (p.vx < 0 && isSolid(tileAt(leftTile, ty))) {
         p.x = (leftTile + 1) * TILE;
         p.vx = 0;
+        p.wallDir = -1;
       }
+    }
+    // Check adjacent wall when pressing into it in mid-air
+    if (!p.onGround && p.wallDir === 0) {
+      const midTy = Math.floor((p.y + p.h / 2) / TILE);
+      if (Input.right && isSolid(tileAt(Math.floor((p.x + p.w + 2) / TILE), midTy))) p.wallDir = 1;
+      else if (Input.left && isSolid(tileAt(Math.floor((p.x - 2) / TILE), midTy))) p.wallDir = -1;
     }
 
     // Move Y + Tile Collision
     const wasOnGround = p.onGround;
+    const prevBottom = p.y + p.h;
     p.onGround = false;
     p.y += p.vy;
 
@@ -2395,51 +3215,74 @@
     botTile = Math.floor((p.y + p.h) / TILE);
 
     if (p.vy > 0) {
+      let landedSolid = false;
+      let hitSpring = false;
+      let smashedBrick = false;
+
       for (let tx = leftTile; tx <= rightTile; tx++) {
         const t = tileAt(tx, botTile);
-        if (isSolid(t)) {
+        if (!isSolid(t)) continue;
+        if (t === 'S') {
+          hitSpring = true;
           p.y = botTile * TILE - p.h;
-          if (t === 'S') {
-            p.groundPounding = false;
-            p.vy = -16.8;
-            p.scaleX = 0.72; p.scaleY = 1.35;
-            SFX.play('spring');
-            addPopup(tx * TILE + 20, botTile * TILE - 10, 'BOING!', '#4ade80');
-            spawnParticles(tx * TILE + 20, botTile * TILE, '#4ade80', 8, 4);
-          } else {
-            if (p.groundPounding) {
-              p.groundPounding = false;
-              Game.shakeTime = 12;
-              SFX.play('pound');
-              p.scaleX = 1.4; p.scaleY = 0.65;
-              spawnParticles(p.x + p.w / 2, p.y + p.h, '#fde047', 16, 5.5);
-              // Smash brick underneath if standing on brick
-              if (t === 'B') {
-                Game.level.grid[botTile][tx] = '.';
-                spawnParticles(tx * TILE + 20, botTile * TILE + 20, Game.world.brickColor, 10, 5);
+          p.groundPounding = false;
+          p.vy = -16.8;
+          p.scaleX = 0.72; p.scaleY = 1.35;
+          SFX.play('spring');
+          triggerHaptic(18);
+          addPopup(tx * TILE + 20, botTile * TILE - 10, 'BOING!', '#4ade80');
+          spawnParticles(tx * TILE + 20, botTile * TILE, '#4ade80', 8, 4);
+          break;
+        }
+        if (p.groundPounding && t === 'B') {
+          Game.level.grid[botTile][tx] = '.';
+          smashedBrick = true;
+          addScore(50);
+          spawnParticles(tx * TILE + 20, botTile * TILE + 20, Game.world.brickColor, 10, 5);
+          continue;
+        }
+        landedSolid = true;
+      }
+
+      if (!hitSpring && (landedSolid || smashedBrick)) {
+        if (p.groundPounding) {
+          p.groundPounding = false;
+          Game.shakeTime = 12;
+          SFX.play('pound');
+          triggerHaptic(28);
+          p.scaleX = 1.4; p.scaleY = 0.65;
+          Game.shockwaves.push({ x: p.x + p.w / 2, y: botTile * TILE, r: 10, life: 16, maxLife: 16 });
+          spawnParticles(p.x + p.w / 2, botTile * TILE, '#fde047', 16, 5.5);
+
+          for (const e of Game.enemies) {
+            if (e.dead || e.type === 'broccoli') continue;
+            if (Math.hypot((e.x + e.w / 2) - (p.x + p.w / 2), (e.y + e.h) - (botTile * TILE)) < 120) {
+              if (e.type === 'boss') {
+                damageBoss(e, 2);
+              } else {
+                e.dead = true;
+                const pts = addScore(250);
+                addPopup(e.x, e.y - 12, `PANCAKE! +${pts}`, '#fb923c');
+                unlockAchievement('ground_pound');
+                recordKill();
               }
-              // Shockwave KO nearby enemies!
-              for (const e of Game.enemies) {
-                if (e.dead || e.type === 'broccoli') continue;
-                if (Math.hypot((e.x + e.w / 2) - (p.x + p.w / 2), (e.y + e.h) - (p.y + p.h)) < 115) {
-                  if (e.type === 'boss') {
-                    damageBoss(e, 2);
-                  } else {
-                    e.dead = true;
-                    const pts = addScore(250);
-                    addPopup(e.x, e.y - 12, `PANCAKE! +${pts}`, '#fb923c');
-                    unlockAchievement('ground_pound');
-                    incrementMission('kills', 1);
-                  }
-                }
-              }
-            } else if (!wasOnGround && p.vy > 5) {
-              p.scaleX = 1.22; p.scaleY = 0.8;
             }
+          }
+          if (landedSolid) {
+            p.y = botTile * TILE - p.h;
             p.vy = 0;
             p.onGround = true;
+          } else {
+            // Smashed through brick cleanly without floating (fixes Bug #5)
+            p.vy = 3.5;
           }
-          break;
+        } else if (landedSolid) {
+          p.y = botTile * TILE - p.h;
+          if (!wasOnGround && p.vy > 5) {
+            p.scaleX = 1.22; p.scaleY = 0.8;
+          }
+          p.vy = 0;
+          p.onGround = true;
         }
       }
     } else if (p.vy < 0) {
@@ -2453,18 +3296,27 @@
       }
     }
 
-    // Moving Platforms
+    // Moving Platforms (swept landing + wall-clamp fix for Bug #4)
     for (const m of Game.movers) {
       m.x += m.vx;
       if (m.x <= m.minX || m.x >= m.maxX) m.vx *= -1;
       if (p.vy >= 0 && p.x + p.w > m.x && p.x < m.x + m.w &&
-          p.y + p.h >= m.y && p.y + p.h <= m.y + 18) {
+          prevBottom <= m.y + 10 && p.y + p.h >= m.y) {
         p.y = m.y - p.h;
         p.vy = 0;
         p.onGround = true;
         p.groundPounding = false;
-        p.x += m.vx;
+        const nextX = p.x + m.vx;
+        const testEdge = m.vx > 0 ? Math.floor((nextX + p.w) / TILE) : Math.floor(nextX / TILE);
+        const midTy = Math.floor((p.y + p.h / 2) / TILE);
+        if (!isSolid(tileAt(testEdge, midTy))) p.x = nextX;
       }
+    }
+
+    // Boss Intro Trigger
+    if (Game.boss && !Game.boss.dead && !Game.bossIntroShown && p.x > 39 * TILE) {
+      Game.bossIntroShown = true;
+      showBossBanner(Game.boss.name);
     }
 
     // Tile Pickups & Triggers
@@ -2481,21 +3333,20 @@
         const cy = ty * TILE + TILE / 2;
         const dist = Math.hypot(pCx - cx, pCy - cy);
 
-        if (t === 'C' && dist < (AppState.profile.upgrades.magnet ? 88 : 32)) {
+        if (t === 'C' && dist < (AppState.profile.upgrades.magnet ? 90 : 32)) {
           Game.level.grid[ty][tx] = '.';
-          Game.runCoins++;
-          AppState.profile.bankCoins++;
+          awardRunCoin(1);
           addScore(50);
           SFX.play('coin');
           spawnParticles(cx, cy, '#facc15', 5, 2.5);
-          incrementMission('coins', 1);
-          if (AppState.profile.bankCoins >= 100) unlockAchievement('coin_100');
         } else if (t === '*' && dist < 38) {
           Game.level.grid[ty][tx] = '.';
-          Game.starsCollected = Math.min(3, Game.starsCollected + 1);
+          Game.collectedStars.add(`${tx},${ty}`);
+          Game.starsCollected = Math.min(3, Game.collectedStars.size);
           addScore(500);
-          AppState.profile.bankCoins += 5;
+          awardRunCoin(5);
           SFX.play('starcoin');
+          triggerHaptic(20);
           spawnParticles(cx, cy, '#fde047', 14, 4.5);
           addPopup(cx, cy - 12, 'STAR COIN! +500', '#fde047');
         } else if (t === 'L' && dist < 26) {
@@ -2503,8 +3354,9 @@
           return;
         } else if (t === 'K' && dist < 44) {
           Game.level.grid[ty][tx] = 'k';
-          Game.checkpoint = { x: tx * TILE, y: (ty - 1) * TILE };
+          Game.checkpoint = { tx, ty };
           SFX.play('checkpoint');
+          triggerHaptic(18);
           addPopup(cx, cy - 20, 'CHECKPOINT!', '#38bdf8');
           spawnParticles(cx, cy, '#38bdf8', 14, 4);
         } else if (t === 'F' && Math.abs(pCx - cx) < 34 && p.y + p.h > (ty - 5) * TILE) {
@@ -2541,6 +3393,7 @@
 
       if (rectsOverlap(p, it)) {
         addScore(300);
+        triggerHaptic(18);
         if (it.type === 'oneup') {
           Game.lives++;
           SFX.play('oneup');
@@ -2552,7 +3405,7 @@
         } else if (it.type === 'chili') {
           SFX.play('powerup');
           setPlayerPower('fire');
-          addPopup(p.x, p.y - 14, 'SPICY POWER! [X/F]', '#fb923c');
+          addPopup(p.x, p.y - 14, 'SPICY POWER!', '#fb923c');
         } else if (it.type === 'star') {
           SFX.play('powerup');
           p.starTimer = 420;
@@ -2601,7 +3454,7 @@
             SFX.play('stomp');
             addPopup(e.x, e.y - 10, 'SPICY ROAST!', '#fb923c');
             unlockAchievement('spicy_chef');
-            incrementMission('kills', 1);
+            recordKill();
           }
           break;
         }
@@ -2692,7 +3545,7 @@
               spawnParticles(other.x + 16, other.y + 16, '#fde047', 10, 4);
               addPopup(other.x, other.y - 12, `STRIKE! +${pts}`, '#38bdf8');
               unlockAchievement('shell_combo');
-              incrementMission('kills', 1);
+              recordKill();
             }
           }
         }
@@ -2710,14 +3563,18 @@
             SFX.play('stomp');
             spawnParticles(e.x + 16, e.y + 16, '#c084fc', 12, 4);
             addPopup(e.x, e.y - 12, 'YEET!', '#c084fc');
-            incrementMission('kills', 1);
+            recordKill();
           }
         } else if (e.type !== 'broccoli' && (p.groundPounding || (p.vy > 0 && (p.y + p.h - p.vy) <= e.y + 24))) {
           p.vy = p.groundPounding ? -11 : -9.6;
           p.groundPounding = false;
           p.scaleX = 1.2; p.scaleY = 0.8;
           Game.combo++;
+          if (Game.combo > (AppState.profile.career.bestCombo || 0)) {
+            AppState.profile.career.bestCombo = Game.combo;
+          }
           const pts = addScore(100 * Game.combo);
+          triggerHaptic(14);
           unlockAchievement('first_stomp');
           if (Game.combo >= 3) unlockAchievement('combo_3');
           if (Game.combo === 5) {
@@ -2748,7 +3605,7 @@
             spawnParticles(e.x + e.w / 2, e.y + e.h / 2, '#fde047', 10, 3.8);
             const quips = ['BONK!', 'SPLAT!', 'SQUISH!', 'NICE!', 'BOOP!'];
             addPopup(e.x, e.y - 12, `${quips[Game.combo % quips.length]} +${pts}`, '#fde047');
-            incrementMission('kills', 1);
+            recordKill();
           }
         } else if (e.type === 'duck' && e.state === 'shell') {
           e.state = 'shellSlide';
@@ -2764,10 +3621,10 @@
 
     updateParticlesAndPopups();
 
-    const viewW = canvas.width / (window.devicePixelRatio || 1);
-    const targetCam = p.x - viewW * 0.36 + p.facing * 40;
+    const { viewW } = computeViewportMetrics();
+    const targetCam = p.x - viewW * 0.34 + p.facing * 36;
     const maxCam = Math.max(0, Game.level.cols * TILE - viewW);
-    Game.cameraX += (Math.max(0, Math.min(maxCam, targetCam)) - Game.cameraX) * 0.12;
+    Game.cameraX += (Math.max(0, Math.min(maxCam, targetCam)) - Game.cameraX) * 0.14;
 
     if (Game.frameCount % 5 === 0) updateHUD();
   }
@@ -2790,7 +3647,6 @@
 
     if (Math.abs(p.x - b.x) > 740) return;
 
-    // Signature Projectile Attack per World Boss
     b.projTimer--;
     if (b.projTimer <= 0) {
       b.projTimer = Math.max(65, 125 - b.bossWorld * 14);
@@ -2814,7 +3670,6 @@
       SFX.play('fireball');
     }
 
-    // Jump & Minion Summon
     b.attackTimer--;
     if (b.attackTimer <= 0) {
       b.attackTimer = Math.max(60, 120 - b.bossWorld * 12);
@@ -2840,6 +3695,7 @@
     b.hurtTimer = 42;
     Game.shakeTime = 12;
     SFX.play('bossHit');
+    triggerHaptic(30);
     spawnParticles(b.x + b.w / 2, b.y + b.h / 2, '#ef4444', 16, 5);
     addPopup(b.x + 15, b.y - 14, 'BOSS BONK!', '#fca5a5');
     updateBossBar();
@@ -2848,7 +3704,8 @@
       Game.bossDefeated = true;
       Game.enemyProjectiles = [];
       addScore(2000);
-      incrementMission('kills', 1);
+      AppState.profile.career.bossesDefeated = (AppState.profile.career.bossesDefeated || 0) + 1;
+      recordKill();
       spawnParticles(b.x + b.w / 2, b.y + b.h / 2, '#facc15', 34, 7);
       addPopup(b.x, b.y - 20, 'BOSS KO! +2000', '#fde047');
       updateBossBar();
@@ -2861,12 +3718,19 @@
   }
 
   /* =========================================================================
-     MODULE 8: PROCEDURAL VECTOR CANVAS RENDERER
+     MODULE 8: PROCEDURAL VECTOR CANVAS RENDERER (RESPONSIVE SCALING + SKINS)
      ========================================================================= */
+  function renderHeroPreview() {
+    const pc = document.getElementById('hero-preview-canvas');
+    if (!pc || Game.mode !== 'title') return;
+    const pctx = pc.getContext('2d');
+    pctx.clearRect(0, 0, pc.width, pc.height);
+    const bob = Math.sin(performance.now() * 0.006) * 3;
+    drawMuhibCharacter(pctx, 36, 56 + bob, 44, 1, 1, 1, 'big', 0, false);
+  }
+
   function renderGame() {
-    const dpr = window.devicePixelRatio || 1;
-    const W = canvas.width / dpr;
-    const H = canvas.height / dpr;
+    const { dpr, W, H, scale, viewW, viewH, levelH } = computeViewportMetrics();
     ctx.save();
     ctx.scale(dpr, dpr);
 
@@ -2880,17 +3744,17 @@
     const cam = Game.cameraX;
     for (let i = 0; i < 9; i++) {
       const cx = ((i * 260 - cam * 0.2) % (W + 320) + (W + 320)) % (W + 320) - 120;
-      const cy = 65 + (i % 3) * 42;
+      const cy = 58 + (i % 3) * 36;
       ctx.fillStyle = wld.id === 3 ? 'rgba(251,146,60,0.22)' : 'rgba(255,255,255,0.82)';
       ctx.beginPath();
-      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
-      ctx.arc(cx + 22, cy - 8, 28, 0, Math.PI * 2);
-      ctx.arc(cx + 46, cy, 22, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+      ctx.arc(cx + 20, cy - 7, 26, 0, Math.PI * 2);
+      ctx.arc(cx + 42, cy, 20, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
-      ctx.arc(cx + 16, cy - 4, 2.5, 0, Math.PI * 2);
-      ctx.arc(cx + 28, cy - 4, 2.5, 0, Math.PI * 2);
+      ctx.arc(cx + 15, cy - 4, 2.2, 0, Math.PI * 2);
+      ctx.arc(cx + 26, cy - 4, 2.2, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -2898,7 +3762,7 @@
       const hx = ((i * 340 - cam * 0.4) % (W + 400) + (W + 400)) % (W + 400) - 200;
       ctx.fillStyle = i % 2 === 0 ? wld.hillColor : wld.hillDark;
       ctx.beginPath();
-      ctx.arc(hx + 110, H, 150 + (i % 2) * 45, Math.PI, 0);
+      ctx.arc(hx + 110, H, 130 + (i % 2) * 40, Math.PI, 0);
       ctx.fill();
     }
 
@@ -2923,22 +3787,25 @@
       return;
     }
 
-    const levelH = Game.level.rows * TILE;
-    const offsetY = Math.round(H - levelH);
-    const shakeX = Game.shakeTime > 0 ? (Math.random() - 0.5) * 8 : 0;
-    const shakeY = Game.shakeTime > 0 ? (Math.random() - 0.5) * 8 : 0;
+    const offsetY = Math.round(viewH - levelH);
+    const allowShake = AppState.profile.settings.screenShake !== false;
+    const shakeX = (allowShake && Game.shakeTime > 0) ? (Math.random() - 0.5) * 8 : 0;
+    const shakeY = (allowShake && Game.shakeTime > 0) ? (Math.random() - 0.5) * 8 : 0;
 
     ctx.save();
+    ctx.scale(scale, scale);
     ctx.translate(-Math.round(cam) + shakeX, offsetY + shakeY);
 
     const startCol = Math.max(0, Math.floor(cam / TILE) - 1);
-    const endCol = Math.min(Game.level.cols - 1, Math.ceil((cam + W) / TILE) + 1);
+    const endCol = Math.min(Game.level.cols - 1, Math.ceil((cam + viewW) / TILE) + 1);
 
     for (let ty = 0; ty < Game.level.rows; ty++) {
       for (let tx = startCol; tx <= endCol; tx++) {
         const t = Game.level.grid[ty][tx];
         if (t === '.') continue;
-        drawTile(t, tx * TILE, ty * TILE, wld);
+        const bump = Game.blockBumps[`${tx},${ty}`] || 0;
+        const bumpY = bump > 0 ? -Math.sin((bump / 10) * Math.PI) * 9 : 0;
+        drawTile(t, tx * TILE, ty * TILE + bumpY, wld);
       }
     }
 
@@ -2955,7 +3822,7 @@
     for (const it of Game.items) drawItem(it);
     for (const e of Game.enemies) {
       if (e.dead) continue;
-      if (e.x + e.w < cam - 80 || e.x > cam + W + 80) continue;
+      if (e.x + e.w < cam - 80 || e.x > cam + viewW + 80) continue;
       drawEnemy(e);
     }
 
@@ -2970,6 +3837,15 @@
       ctx.fillStyle = pr.color;
       ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    // Ground-Pound Shockwave Rings
+    for (const sw of Game.shockwaves) {
+      ctx.strokeStyle = `rgba(253, 224, 71, ${sw.life / sw.maxLife})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(sw.x, sw.y, sw.r, sw.r * 0.25, 0, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
     if (Game.player) drawPlayer(Game.player);
@@ -3003,14 +3879,14 @@
     ctx.restore();
 
     if (AppState.profile.settings.debugOverlay && Game.player) {
-      ctx.fillStyle = 'rgba(15,23,42,0.84)';
-      ctx.fillRect(12, H - 34, 380, 24);
+      ctx.fillStyle = 'rgba(15,23,42,0.86)';
+      ctx.fillRect(10, H - 32, Math.min(410, W - 20), 22);
       ctx.fillStyle = '#34d399';
       ctx.font = '700 11px monospace';
       ctx.textAlign = 'left';
       ctx.fillText(
-        `FPS:${Game.fps} | POS:(${Math.round(Game.player.x)},${Math.round(Game.player.y)}) | VEL:(${Game.player.vx.toFixed(1)},${Game.player.vy.toFixed(1)}) | ENT:${Game.enemies.filter(e => !e.dead).length}`,
-        20, H - 18
+        `FPS:${Game.fps} | SC:${scale.toFixed(2)} | POS:(${Math.round(Game.player.x)},${Math.round(Game.player.y)}) | V:(${Game.player.vx.toFixed(1)},${Game.player.vy.toFixed(1)})`,
+        16, H - 17
       );
     }
 
@@ -3072,10 +3948,11 @@
       ctx.beginPath(); ctx.arc(x + TILE / 2, y + 8 + wave, 12, Math.PI, 0); ctx.fill();
     } else if (t === 'C') {
       const bob = Math.sin(Game.frameCount * 0.1 + x * 0.1) * 3;
+      const spinW = Math.max(3, Math.abs(Math.cos(Game.frameCount * 0.08 + x * 0.04)) * 9);
       ctx.fillStyle = '#f59e0b';
-      ctx.beginPath(); ctx.ellipse(x + TILE / 2, y + TILE / 2 + bob, 9, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x + TILE / 2, y + TILE / 2 + bob, spinW, 12, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fef08a';
-      ctx.beginPath(); ctx.ellipse(x + TILE / 2, y + TILE / 2 + bob, 5, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x + TILE / 2, y + TILE / 2 + bob, spinW * 0.55, 8, 0, 0, Math.PI * 2); ctx.fill();
     } else if (t === '*') {
       const bob = Math.sin(Game.frameCount * 0.12) * 4;
       drawStarShape(x + TILE / 2, y + TILE / 2 + bob, 5, 16, 8, '#facc15', '#b45309');
@@ -3196,17 +4073,13 @@
       ctx.beginPath(); ctx.arc(cx, cy + 4, 32, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.stroke();
 
-      // World-specific Boss Hat/Accessory
       if (e.bossWorld === 2) {
-        // Sir Frosty Top Hat & Carrot Nose
         ctx.fillStyle = '#0f172a'; ctx.fillRect(cx - 18, e.y - 16, 36, 18); ctx.fillRect(cx - 24, e.y, 48, 5);
         ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(cx, cy + 2); ctx.lineTo(cx - 18, cy + 6); ctx.lineTo(cx, cy + 10); ctx.fill();
       } else if (e.bossWorld === 3) {
-        // Grand Chef Lava-Pot Chef Hat
         ctx.fillStyle = '#ffffff';
         ctx.beginPath(); ctx.arc(cx - 12, e.y - 6, 12, 0, Math.PI * 2); ctx.arc(cx + 12, e.y - 6, 12, 0, Math.PI * 2); ctx.arc(cx, e.y - 14, 14, 0, Math.PI * 2); ctx.fill();
       } else {
-        // Golden Royal Crown
         ctx.fillStyle = '#facc15';
         ctx.beginPath();
         ctx.moveTo(cx - 20, e.y + 4); ctx.lineTo(cx - 14, e.y - 14); ctx.lineTo(cx, e.y - 4); ctx.lineTo(cx + 14, e.y - 14); ctx.lineTo(cx + 20, e.y + 4);
@@ -3222,61 +4095,136 @@
     }
   }
 
-  function drawPlayer(p) {
-    if (p.invulnTimer > 0 && Math.floor(p.invulnTimer / 4) % 2 === 0) return;
-
+  function drawMuhibCharacter(c, cx, bot, h, facing, scaleX, scaleY, power, starTimer, isRunning) {
     const skin = SKINS.find(s => s.id === AppState.profile.equippedSkin) || SKINS[0];
-    const cx = p.x + p.w / 2;
-    const bot = p.y + p.h;
+    c.save();
+    c.translate(cx, bot);
+    c.scale(facing * scaleX, scaleY);
 
-    ctx.save();
-    ctx.translate(cx, bot);
-    ctx.scale(p.facing * p.scaleX, p.scaleY);
-
-    const h = p.h;
-    const isFire = p.power === 'fire';
-    const isStar = p.starTimer > 0;
+    const isFire = power === 'fire';
+    const isStar = starTimer > 0;
 
     if (isStar) {
-      ctx.fillStyle = `hsla(${(Game.frameCount * 14) % 360}, 95%, 60%, 0.35)`;
-      ctx.beginPath(); ctx.arc(0, -h / 2, h * 0.72, 0, Math.PI * 2); ctx.fill();
+      c.fillStyle = `hsla(${(Game.frameCount * 14) % 360}, 95%, 60%, 0.35)`;
+      c.beginPath(); c.arc(0, -h / 2, h * 0.72, 0, Math.PI * 2); c.fill();
     }
 
-    const runSwing = (p.onGround && Math.abs(p.vx) > 0.3) ? Math.sin(Game.frameCount * 0.45) * 6 : 0;
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(-11 + runSwing, -7, 10, 7);
-    ctx.fillRect(1 - runSwing, -7, 10, 7);
+    // King Muhib flowing royal cape
+    if (skin.id === 'king') {
+      const flutter = Math.sin(Game.frameCount * 0.25) * 3;
+      c.fillStyle = '#dc2626';
+      c.beginPath();
+      c.moveTo(-10, -h * 0.62);
+      c.lineTo(-22 - flutter, -h * 0.14);
+      c.lineTo(-8, -h * 0.18);
+      c.closePath();
+      c.fill();
+    }
 
-    ctx.fillStyle = isFire ? '#f97316' : skin.overalls;
-    ctx.fillRect(-11, -h * 0.56, 22, h * 0.44);
+    const runSwing = isRunning ? Math.sin(Game.frameCount * 0.45) * 6 : 0;
+    c.fillStyle = '#78350f';
+    c.fillRect(-11 + runSwing, -7, 10, 7);
+    c.fillRect(1 - runSwing, -7, 10, 7);
 
-    ctx.fillStyle = isFire ? '#fef08a' : skin.shirt;
-    ctx.fillRect(-12, -h * 0.62, 24, h * 0.16);
-    ctx.fillStyle = skin.accent;
-    ctx.beginPath(); ctx.arc(-5, -h * 0.42, 2.5, 0, Math.PI * 2); ctx.arc(5, -h * 0.42, 2.5, 0, Math.PI * 2); ctx.fill();
+    c.fillStyle = isFire ? '#f97316' : skin.overalls;
+    c.fillRect(-11, -h * 0.56, 22, h * 0.44);
+
+    c.fillStyle = isFire ? '#fef08a' : skin.shirt;
+    c.fillRect(-12, -h * 0.62, 24, h * 0.16);
+    c.fillStyle = skin.accent;
+    c.beginPath(); c.arc(-5, -h * 0.42, 2.5, 0, Math.PI * 2); c.arc(5, -h * 0.42, 2.5, 0, Math.PI * 2); c.fill();
 
     const headY = -h + 12;
-    ctx.fillStyle = '#fed7aa';
-    ctx.beginPath(); ctx.arc(0, headY, 12, 0, Math.PI * 2); ctx.fill();
+    c.fillStyle = '#fed7aa';
+    c.beginPath(); c.arc(0, headY, 12, 0, Math.PI * 2); c.fill();
 
-    ctx.fillStyle = '#451a03';
-    ctx.beginPath(); ctx.ellipse(5, headY + 5, 7, 3, 0.1, 0, Math.PI * 2); ctx.fill();
+    // Ninja mask or Mustache
+    if (skin.id === 'ninja') {
+      c.fillStyle = '#0f172a';
+      c.fillRect(-11, headY + 1, 22, 9);
+    } else {
+      c.fillStyle = '#451a03';
+      c.beginPath(); c.ellipse(5, headY + 5, 7, 3, 0.1, 0, Math.PI * 2); c.fill();
+    }
 
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(5, headY - 2, 4.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath(); ctx.arc(6.5, headY - 2, 2.2, 0, Math.PI * 2); ctx.fill();
+    // Eyes or Disco Shades
+    if (skin.id === 'disco') {
+      c.fillStyle = '#06b6d4';
+      c.fillRect(0, headY - 5, 12, 5);
+      c.strokeStyle = '#fde047';
+      c.lineWidth = 1.5;
+      c.strokeRect(0, headY - 5, 12, 5);
+    } else {
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.arc(5, headY - 2, 4.2, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#0f172a';
+      c.beginPath(); c.arc(6.5, headY - 2, 2.2, 0, Math.PI * 2); c.fill();
+    }
 
-    ctx.fillStyle = isFire ? '#ef4444' : skin.hat;
-    ctx.beginPath(); ctx.arc(0, headY - 5, 13, Math.PI, 0); ctx.fill();
-    ctx.fillRect(-12, headY - 7, 27, 5);
+    // Skin-Specific Headgear
+    if (skin.id === 'chef') {
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.arc(-6, headY - 12, 7, 0, Math.PI * 2);
+      c.arc(6, headY - 12, 7, 0, Math.PI * 2);
+      c.arc(0, headY - 17, 8, 0, Math.PI * 2);
+      c.fill();
+      c.fillRect(-11, headY - 11, 22, 6);
+    } else if (skin.id === 'king') {
+      c.fillStyle = '#facc15';
+      c.beginPath();
+      c.moveTo(-11, headY - 6);
+      c.lineTo(-9, headY - 17);
+      c.lineTo(-3, headY - 11);
+      c.lineTo(1, headY - 19);
+      c.lineTo(5, headY - 11);
+      c.lineTo(11, headY - 17);
+      c.lineTo(11, headY - 6);
+      c.closePath();
+      c.fill();
+    } else if (skin.id === 'pajama') {
+      c.fillStyle = '#38bdf8';
+      c.beginPath();
+      c.moveTo(-12, headY - 6);
+      c.quadraticCurveTo(-2, headY - 22, -16, headY - 14);
+      c.lineTo(12, headY - 6);
+      c.closePath();
+      c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.arc(-16, headY - 13, 4, 0, Math.PI * 2); c.fill();
+    } else if (skin.id === 'ninja') {
+      c.fillStyle = '#1e293b';
+      c.beginPath(); c.arc(0, headY - 4, 12.5, Math.PI, 0); c.fill();
+      c.fillStyle = '#ef4444';
+      c.fillRect(-13, headY - 8, 26, 3.5);
+      c.fillRect(-19, headY - 7, 7, 3);
+    } else {
+      c.fillStyle = isFire ? '#ef4444' : skin.hat;
+      c.beginPath(); c.arc(0, headY - 5, 13, Math.PI, 0); c.fill();
+      c.fillRect(-12, headY - 7, 27, 5);
+      c.fillStyle = '#ffffff';
+      c.font = '900 9px Inter, sans-serif';
+      c.textAlign = 'center';
+      c.fillText('M', 2, headY - 9);
+    }
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 9px Inter, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('M', 2, headY - 9);
+    c.restore();
+  }
 
-    ctx.restore();
+  function drawPlayer(p) {
+    if (p.invulnTimer > 0 && Math.floor(p.invulnTimer / 4) % 2 === 0) return;
+    drawMuhibCharacter(
+      ctx,
+      p.x + p.w / 2,
+      p.y + p.h,
+      p.h,
+      p.facing,
+      p.scaleX,
+      p.scaleY,
+      p.power,
+      p.starTimer,
+      p.onGround && Math.abs(p.vx) > 0.3
+    );
   }
 
   /* =========================================================================
@@ -3286,17 +4234,30 @@
     if (!Game.level) return;
     document.getElementById('hud-level').textContent = Game.level.levelId;
     document.getElementById('hud-lives').textContent = Game.lives;
-    document.getElementById('hud-coins').textContent = AppState.profile.bankCoins;
+    document.getElementById('hud-coins').textContent = formatCoins();
     document.getElementById('hud-stars').textContent = `${Game.starsCollected}/3`;
     document.getElementById('hud-score').textContent = Game.score;
     document.getElementById('hud-timer').textContent = Game.timer;
     document.getElementById('hud-stopwatch').textContent = formatStopwatch(Game.elapsedMs);
 
+    const tPill = document.getElementById('hud-timer-pill');
+    if (Game.timer <= 30) tPill.classList.add('warn');
+    else tPill.classList.remove('warn');
+
     const pPill = document.getElementById('hud-power-pill');
     const pTxt = document.getElementById('hud-power');
+    const pBarWrap = document.getElementById('hud-power-bar-wrap');
+    const pBar = document.getElementById('hud-power-bar');
     if (Game.player && (Game.player.power !== 'small' || Game.player.starTimer > 0)) {
       pPill.style.display = 'inline-flex';
-      pTxt.textContent = Game.player.starTimer > 0 ? 'DISCO STAR' : (Game.player.power === 'fire' ? 'SPICY FIRE' : 'BIG MUHIB');
+      if (Game.player.starTimer > 0) {
+        pTxt.textContent = 'STAR';
+        pBarWrap.style.display = 'block';
+        pBar.style.width = `${Math.max(0, (Game.player.starTimer / 420) * 100)}%`;
+      } else {
+        pTxt.textContent = Game.player.power === 'fire' ? 'SPICY' : 'BIG';
+        pBarWrap.style.display = 'none';
+      }
     } else {
       pPill.style.display = 'none';
     }
@@ -3324,8 +4285,11 @@
     const stars = Object.values(AppState.progress).reduce((s, p) => s + (p.stars || 0), 0);
     document.getElementById('title-levels-cleared').textContent = `${cleared} / 20`;
     document.getElementById('title-stars-total').textContent = `${stars} / 60`;
-    document.getElementById('title-bank-coins').textContent = AppState.profile.bankCoins;
-    document.getElementById('title-db-status').textContent = DB.fallback ? 'Memory' : 'IndexedDB v2';
+    document.getElementById('title-bank-coins').textContent = formatCoins();
+    document.getElementById('title-db-status').textContent = DB.fallback ? 'Memory' : 'IndexedDB';
+
+    document.getElementById('hub-top-coins').textContent = formatCoins();
+    document.getElementById('hub-top-stars').textContent = `${stars}/60`;
 
     let nextIdx = 0;
     for (let i = 0; i < 20; i++) {
@@ -3334,9 +4298,20 @@
       if (AppState.progress[id]?.completed && i < 19) nextIdx = i + 1;
     }
     const labelId = `${Math.floor(nextIdx / 4) + 1}-${(nextIdx % 4) + 1}`;
+    const skinObj = SKINS.find(s => s.id === AppState.profile.equippedSkin) || SKINS[0];
+    const diffName = (AppState.profile.settings.difficulty || 'classic').toUpperCase();
+
+    document.getElementById('hub-hero-name').textContent = `${AppState.profile.playerName} • ${skinObj.name}`;
+    document.getElementById('hub-hero-sub').textContent = `Next: ${labelId} ${LEVEL_NAMES[nextIdx]} • ${diffName}`;
     document.getElementById('btn-play-label').textContent = `Play Adventure (${labelId})`;
     document.getElementById('btn-play-continue').dataset.nextIdx = nextIdx;
     document.getElementById('icon-sfx').innerHTML = SFX.enabled ? ICONS.sfxOn : ICONS.sfxOff;
+
+    const claimedToday = AppState.profile.lastDailyBonus === todayKey();
+    const dailyBtn = document.getElementById('btn-daily-bonus');
+    dailyBtn.disabled = claimedToday;
+    document.getElementById('daily-bonus-label').textContent = claimedToday ? 'Claimed' : 'Daily +25';
+
     updateMissionsBadge();
   }
 
@@ -3357,14 +4332,26 @@
     if (id === 'modal-studio') renderStudio();
   }
 
+  function pauseGame() {
+    if (Game.mode !== 'playing') return;
+    Game.mode = 'paused';
+    resetInputs();
+    saveProfile();
+    showStateModal('PAUSED', 'Take a breather! Muhib will wait right here.', 'pause');
+  }
+
   function exitToTitle(targetModal = null) {
     clearPendingTimers();
     resetInputs();
+    if (Game.level?.isEndless && Game.score > 0 && Game.mode !== 'gameover') {
+      recordLeaderboard(`Endless (Stage ${Game.endlessStreak + 1})`, Game.score, Game.elapsedMs);
+    }
     Game.mode = 'title';
     document.getElementById('hud').style.display = 'none';
     document.getElementById('level-progress-wrap').style.display = 'none';
     document.getElementById('boss-bar-wrap').style.display = 'none';
-    syncTitleScreen();
+    document.getElementById('boss-banner').classList.remove('show');
+    saveProfile();
     if (targetModal) openModal(targetModal);
     else {
       hideAllOverlays();
@@ -3393,6 +4380,7 @@
 
     if (type === 'pause') {
       addBtn('Resume Game', 'btn-primary', () => { hideAllOverlays(); Game.mode = 'playing'; });
+      addBtn('Settings & Controls', 'btn-blue', () => openModal('modal-settings'));
       addBtn('Restart Level', 'btn-gold', () => startLevel(Game.sourceLevel, true));
     } else if (type === 'victory') {
       if (Game.level.index >= 0 && Game.level.index + 1 < 20) {
@@ -3401,8 +4389,12 @@
       addBtn('Replay Level', 'btn-blue', () => startLevel(Game.sourceLevel, true));
     } else if (type === 'gameover') {
       addBtn('Try Again', 'btn-primary', () => {
-        if (Game.level.isEndless) startLevel(buildEndlessLevel(), true);
-        else startLevel(Game.sourceLevel, true);
+        if (Game.level.isEndless) {
+          Game.endlessStreak = 0;
+          startLevel(buildEndlessLevel(0), true);
+        } else {
+          startLevel(Game.sourceLevel, true);
+        }
       });
     }
 
@@ -3461,12 +4453,12 @@
       const bestTimeStr = prog.bestTimeMs > 0 ? formatStopwatch(prog.bestTimeMs) : '--';
       card.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="level-tag">${isBoss ? 'BOSS STAGE ' : 'LEVEL '}${lid}</span>
-          <span style="width:18px;height:18px;">${unlocked ? (isBoss ? ICONS.crown : '') : ICONS.lock}</span>
+          <span class="level-tag">${isBoss ? 'BOSS ' : 'LVL '}${lid}</span>
+          <span style="width:17px;height:17px;">${unlocked ? (isBoss ? ICONS.crown : '') : ICONS.lock}</span>
         </div>
         <div class="level-name">${escapeHtml(LEVEL_NAMES[idx])}</div>
         <div class="star-row">${starsHtml}</div>
-        <div class="level-meta"><span>Best: ${prog.bestScore || 0}</span><span>Time: ${bestTimeStr}</span></div>
+        <div class="level-meta"><span>Best: ${prog.bestScore || 0}</span><span>${bestTimeStr}</span></div>
       `;
       if (unlocked) {
         card.addEventListener('click', () => { SFX.play('click'); startLevel(buildCampaignLevel(idx), true); });
@@ -3518,25 +4510,26 @@
   function renderFieldGuide() {
     const body = document.getElementById('guide-body');
     body.innerHTML = `
-      <h3 style="font-size:13px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;">Hero Moves &amp; Power-Ups</h3>
-      <div class="card-grid" style="margin-bottom:18px;">
-        <div class="item-card"><div class="item-title">Ground-Pound (Down/S in Air)</div><div class="item-desc">Slam straight down to smash bricks and launch a shockwave that flattens nearby enemies and deals 2x Boss damage!</div></div>
-        <div class="item-card"><div class="item-title">Super Samosa &amp; Spicy Chili</div><div class="item-desc">Samosa grows Muhib big (smash bricks!). Chili grants Spicy Fireballs (press X, Shift, or F) to roast enemies from afar.</div></div>
-        <div class="item-card"><div class="item-title">Disco Star &amp; 1-UP Heart</div><div class="item-desc">Rainbow Star makes Muhib super fast and invincible. Green 1+ blocks drop Golden Hearts for an extra life!</div></div>
+      <h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;">Hero Moves &amp; Power-Ups</h3>
+      <div class="card-grid" style="margin-bottom:16px;">
+        <div class="item-card"><div class="item-title">Ground-Pound (Down/S or Slam in Air)</div><div class="item-desc">Slam straight down to smash bricks and launch a shockwave that flattens nearby enemies and deals 2x Boss damage!</div></div>
+        <div class="item-card"><div class="item-title">Wall-Slide &amp; Wall-Jump</div><div class="item-desc">Press against pipes or brick walls in mid-air to slow your fall, then tap Jump to kick off higher!</div></div>
+        <div class="item-card"><div class="item-title">Super Samosa &amp; Spicy Chili</div><div class="item-desc">Samosa grows Muhib big (smash bricks!). Chili grants Spicy Fireballs (X / Shift / F / Fire button) to roast foes.</div></div>
+        <div class="item-card"><div class="item-title">Disco Star, 1-UP &amp; 100 Coins</div><div class="item-desc">Rainbow Star makes Muhib super fast and invincible. Green 1+ blocks and every 100 run coins grant an extra life!</div></div>
       </div>
-      <h3 style="font-size:13px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;">Goofy Enemies &amp; 5 World Bosses</h3>
+      <h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;">Goofy Enemies &amp; 5 World Bosses</h3>
       <div class="card-grid">
         <div class="item-card"><div class="item-title">Grumpy Turnip &amp; Frog-Boing</div><div class="item-desc">Stomp their heads or bump the brick underneath them for instant bonus combos.</div></div>
         <div class="item-card"><div class="item-title">Snooty Duck-Shell</div><div class="item-desc">Stomp once to tuck it into its shell, then kick it to bowl down whole rows of enemies!</div></div>
         <div class="item-card"><div class="item-title">Chompy Broccoli &amp; Pigeon</div><div class="item-desc">Never stomp Chompy Broccoli—roast it with a Spicy Fireball or time your jump past the pipe!</div></div>
-        <div class="item-card"><div class="item-title">5 World Bosses (-4 Stages)</div><div class="item-desc">King Grump-Turnip, Baron Von Quack, Sir Frosty-Sneeze, Grand Chef Lava-Pot, and Emperor Chaos-Broccoli each fire unique projectiles. Dodge, stomp, or Ground-Pound them!</div></div>
+        <div class="item-card"><div class="item-title">5 World Bosses (-4 Stages)</div><div class="item-desc">King Grump-Turnip, Baron Von Quack, Sir Frosty-Sneeze, Grand Chef Lava-Pot, and Emperor Chaos-Broccoli each fire unique projectiles.</div></div>
       </div>
     `;
   }
 
   /* ---- SHOP ---- */
   function renderShop() {
-    document.getElementById('shop-coins').textContent = AppState.profile.bankCoins;
+    document.getElementById('shop-coins').textContent = formatCoins();
     const skinsEl = document.getElementById('shop-skins-grid');
     const upgEl = document.getElementById('shop-upgrades-grid');
     skinsEl.innerHTML = '';
@@ -3614,8 +4607,16 @@
     });
   }
 
-  /* ---- TROPHIES & LEADERBOARD ---- */
+  /* ---- TROPHIES, CAREER STATS & LEADERBOARD ---- */
   function renderTrophies() {
+    const c = AppState.profile.career || {};
+    document.getElementById('career-stats-grid').innerHTML = `
+      <div class="stat-mini"><div class="val">${c.totalKills || 0}</div><div class="lbl">Foes Stomped</div></div>
+      <div class="stat-mini"><div class="val">${c.bossesDefeated || 0}</div><div class="lbl">Bosses KO'd</div></div>
+      <div class="stat-mini"><div class="val">${c.bestCombo || 0}x</div><div class="lbl">Best Combo</div></div>
+      <div class="stat-mini"><div class="val">${c.bestEndlessStreak || 0}</div><div class="lbl">Endless Streak</div></div>
+    `;
+
     const unlockedCount = Object.keys(AppState.achievements).length;
     document.getElementById('trophy-count').textContent = `${unlockedCount}/${ACHIEVEMENTS.length}`;
     const grid = document.getElementById('trophies-grid');
@@ -3652,11 +4653,22 @@
     const s = AppState.profile.settings;
     document.getElementById('set-player-name').value = AppState.profile.playerName;
     document.getElementById('set-difficulty').value = s.difficulty || 'classic';
+    document.getElementById('set-autorun-toggle').textContent = s.autoRun ? 'ON' : 'OFF';
+    document.getElementById('set-autofire-toggle').textContent = s.autoFire ? 'ON' : 'OFF';
+    document.getElementById('set-doublejump-toggle').textContent = s.doubleJump ? 'ON' : 'OFF';
+    document.getElementById('set-gamespeed').value = String(s.gameSpeed || 1);
     document.getElementById('set-sfx-vol').value = s.sfxVolume;
     document.getElementById('set-sfx-toggle').textContent = s.sfxEnabled ? 'ON' : 'OFF';
+    document.getElementById('set-haptics-toggle').textContent = s.hapticsEnabled ? 'ON' : 'OFF';
     document.getElementById('set-touch-toggle').textContent = s.touchMode.toUpperCase();
+    document.getElementById('set-lefthanded-toggle').textContent = s.leftHanded ? 'ON' : 'OFF';
+    document.getElementById('set-touch-size').value = s.touchSize || 'medium';
+    document.getElementById('set-touch-opacity').value = s.touchOpacity ?? 95;
+    document.getElementById('set-shake-toggle').textContent = s.screenShake !== false ? 'ON' : 'OFF';
+    document.getElementById('set-hudextras-toggle').textContent = s.hudExtras !== false ? 'ON' : 'OFF';
     document.getElementById('set-unlock-all').textContent = s.unlockAll ? 'ON' : 'OFF';
     document.getElementById('set-debug-toggle').textContent = s.debugOverlay ? 'ON' : 'OFF';
+    syncFullscreenIcons();
     document.getElementById('db-reset-confirm').classList.remove('active');
 
     const lp = await DB.getAll('levelProgress');
@@ -3667,12 +4679,12 @@
     document.getElementById('db-inspector-stats').innerHTML = `
       <strong>Database:</strong> ${DB.dbName} (v${DB.version}) &bull;
       <strong>Engine:</strong> ${DB.fallback ? 'In-Memory Fallback' : 'Native IndexedDB Active'}<br>
-      <strong>Stores:</strong> ${lp.length} Level Progress &bull; ${ach.length} Trophies &bull; ${lb.length} Leaderboard &bull; ${cl.length} Custom Levels &bull; ${ms.length} Mission Days
+      <strong>Stores:</strong> ${lp.length} Levels &bull; ${ach.length} Trophies &bull; ${lb.length} Ranks &bull; ${cl.length} Custom Stages &bull; ${ms.length} Mission Days
     `;
   }
 
   /* =========================================================================
-     MODULE 10: ENHANCED LEVEL STUDIO (CREATE, EDIT, TOUCH PAINT & SAVE)
+     MODULE 10: PRO LEVEL STUDIO (UNDO, TEMPLATES, BROCCOLI, EXPORT/IMPORT)
      ========================================================================= */
   const Studio = {
     cols: 60,
@@ -3681,6 +4693,7 @@
     tool: 'G',
     editingId: null,
     grid: [],
+    undoStack: [],
     painting: false
   };
 
@@ -3701,24 +4714,81 @@
     { code: 'E', label: 'Turnip', color: '#a855f7' },
     { code: 'D', label: 'Duck', color: '#22c55e' },
     { code: 'R', label: 'Frog', color: '#4ade80' },
+    { code: 'O', label: 'Broccoli', color: '#15803d' },
     { code: 'V', label: 'Pigeon', color: '#94a3b8' },
     { code: 'F', label: 'Goal Flag', color: '#60a5fa' },
     { code: '.', label: 'Eraser', color: '#475569' }
   ];
 
+  function pushStudioUndo() {
+    Studio.undoStack.push(Studio.grid.map(r => [...r]));
+    if (Studio.undoStack.length > 30) Studio.undoStack.shift();
+  }
+
+  function applyStudioTemplate(kind = 'flat') {
+    if (Studio.grid.length > 0) pushStudioUndo();
+    Studio.grid = Array.from({ length: Studio.rows }, () => Array(Studio.cols).fill('.'));
+    if (kind === 'flat') {
+      for (let x = 0; x < Studio.cols; x++) {
+        Studio.grid[13][x] = 'G';
+        Studio.grid[14][x] = 'G';
+      }
+      Studio.grid[12][Studio.cols - 4] = 'F';
+    } else if (kind === 'obstacle') {
+      for (let x = 0; x < Studio.cols; x++) {
+        if ((x >= 14 && x <= 16) || (x >= 32 && x <= 34)) {
+          Studio.grid[13][x] = 'L';
+          Studio.grid[14][x] = 'L';
+        } else {
+          Studio.grid[13][x] = 'G';
+          Studio.grid[14][x] = 'G';
+        }
+      }
+      Studio.grid[9][6] = 'P'; Studio.grid[9][7] = '?'; Studio.grid[9][8] = 'B';
+      Studio.grid[12][12] = 'S'; Studio.grid[8][15] = '*';
+      Studio.grid[11][22] = 'T'; Studio.grid[12][22] = 'p'; Studio.grid[11][23] = 'T'; Studio.grid[12][23] = 'p';
+      Studio.grid[10][22] = 'O';
+      Studio.grid[12][28] = 'K'; Studio.grid[12][40] = 'E'; Studio.grid[12][45] = 'D';
+      Studio.grid[12][Studio.cols - 4] = 'F';
+    } else if (kind === 'sky') {
+      for (let x = 0; x < 9; x++) { Studio.grid[13][x] = 'G'; Studio.grid[14][x] = 'G'; }
+      for (let x = 12; x < 20; x++) Studio.grid[11][x] = 'B';
+      for (let x = 23; x < 31; x++) Studio.grid[9][x] = 'B';
+      for (let x = 34; x < 43; x++) Studio.grid[10][x] = 'B';
+      for (let x = 47; x < Studio.cols; x++) { Studio.grid[13][x] = 'G'; Studio.grid[14][x] = 'G'; }
+      Studio.grid[8][16] = '*'; Studio.grid[7][27] = 'P'; Studio.grid[8][38] = 'R';
+      Studio.grid[12][Studio.cols - 4] = 'F';
+    }
+    drawStudioCanvas();
+    updateStudioStatus();
+  }
+
   function resetStudioGrid() {
     Studio.editingId = null;
-    Studio.grid = Array.from({ length: Studio.rows }, () => Array(Studio.cols).fill('.'));
-    for (let x = 0; x < Studio.cols; x++) {
-      Studio.grid[13][x] = 'G';
-      Studio.grid[14][x] = 'G';
-    }
-    Studio.grid[12][Studio.cols - 4] = 'F';
+    Studio.undoStack = [];
+    applyStudioTemplate('flat');
   }
   resetStudioGrid();
 
+  function updateStudioStatus() {
+    let hasFlag = false;
+    let enemyCount = 0;
+    for (let y = 0; y < Studio.rows; y++) {
+      for (let x = 0; x < Studio.cols; x++) {
+        const c = Studio.grid[y][x];
+        if (c === 'F') hasFlag = true;
+        if ('EDROV'.includes(c)) enemyCount++;
+      }
+    }
+    const el = document.getElementById('studio-status');
+    if (el) {
+      el.textContent = `Goal Flag: ${hasFlag ? 'Ready' : 'Auto-added on play'} • Enemies: ${enemyCount} • Undo steps: ${Studio.undoStack.length}`;
+    }
+  }
+
   function loadCustomLevelIntoStudio(cl) {
     Studio.editingId = cl.id;
+    Studio.undoStack = [];
     document.getElementById('studio-name').value = cl.name || "Muhib's Stage";
     document.getElementById('studio-theme').value = String(cl.worldIdx || 0);
     Studio.grid = cl.grid.map(row => [...row]);
@@ -3726,10 +4796,11 @@
       const ex = Math.floor(e.x / TILE);
       const ey = Math.floor(e.y / TILE);
       if (ey >= 0 && ey < Studio.rows && ex >= 0 && ex < Studio.cols) {
-        Studio.grid[ey][ex] = e.type === 'duck' ? 'D' : (e.type === 'frog' ? 'R' : (e.type === 'pigeon' ? 'V' : 'E'));
+        Studio.grid[ey][ex] = e.type === 'duck' ? 'D' : (e.type === 'frog' ? 'R' : (e.type === 'pigeon' ? 'V' : (e.type === 'broccoli' ? 'O' : 'E')));
       }
     }
     drawStudioCanvas();
+    updateStudioStatus();
     showToast(`Loaded "${cl.name}" into editor`, ICONS.check);
   }
 
@@ -3744,6 +4815,7 @@
       pal.appendChild(b);
     });
     drawStudioCanvas();
+    updateStudioStatus();
 
     const listEl = document.getElementById('studio-saved-list');
     listEl.innerHTML = '';
@@ -3765,6 +4837,7 @@
         card.querySelector('[data-edit-cl]').addEventListener('click', (ev) => { ev.stopPropagation(); loadCustomLevelIntoStudio(cl); });
         card.querySelector('[data-del-cl]').addEventListener('click', async (ev) => {
           ev.stopPropagation();
+          if (Studio.editingId === cl.id) Studio.editingId = null;
           await DB.delete('customLevels', cl.id);
           AppState.customLevels = await DB.getAll('customLevels');
           renderStudio();
@@ -3810,9 +4883,9 @@
     for (let y = 0; y < Studio.rows; y++) {
       for (let x = 0; x < Studio.cols; x++) {
         const c = grid[y][x];
-        if (c === 'E' || c === 'D' || c === 'R' || c === 'V') {
-          const type = c === 'D' ? 'duck' : (c === 'R' ? 'frog' : (c === 'V' ? 'pigeon' : 'turnip'));
-          enemies.push({ type, x: x * TILE, y: y * TILE });
+        if ('EDROV'.includes(c)) {
+          const type = c === 'D' ? 'duck' : (c === 'R' ? 'frog' : (c === 'V' ? 'pigeon' : (c === 'O' ? 'broccoli' : 'turnip')));
+          enemies.push({ type, x: x * TILE, y: y * TILE, baseY: y * TILE });
           grid[y][x] = '.';
         } else if (c === 'F') {
           hasFlag = true;
@@ -3837,7 +4910,7 @@
   }
 
   /* =========================================================================
-     MODULE 11: EVENT WIRING, TOUCH CONTROLS & MAIN LOOP
+     MODULE 11: EVENT WIRING, POINTER MULTI-TOUCH CONTROLS & MAIN LOOP
      ========================================================================= */
   function resizeCanvas() {
     const dpr = window.devicePixelRatio || 1;
@@ -3847,16 +4920,73 @@
     renderGame();
   }
 
+  function isFullscreenActive() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function syncFullscreenIcons() {
+    const active = isFullscreenActive();
+    const svgInner = active ? ICONS.fsExit : ICONS.fsEnter;
+    const hudIcon = document.getElementById('icon-fs-hud');
+    const hubIcon = document.getElementById('icon-fs-hub');
+    const setBtn = document.getElementById('set-fullscreen-btn');
+    if (hudIcon) hudIcon.innerHTML = svgInner;
+    if (hubIcon) hubIcon.innerHTML = svgInner;
+    if (setBtn) setBtn.textContent = active ? 'Exit Fullscreen' : 'Enter Fullscreen';
+  }
+
+  async function toggleFullscreen() {
+    SFX.play('click');
+    const target = document.documentElement;
+    try {
+      if (!isFullscreenActive()) {
+        if (target.requestFullscreen) await target.requestFullscreen();
+        else if (target.webkitRequestFullscreen) await target.webkitRequestFullscreen();
+        else throw new Error('Unsupported');
+      } else {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+      }
+      setTimeout(() => { syncFullscreenIcons(); resizeCanvas(); }, 100);
+    } catch {
+      showToast('Fullscreen is restricted by this browser or embedded view. Open in a full browser tab to use Fullscreen.', ICONS.lock);
+    }
+  }
+
+  function applyHudAndTouchSettings() {
+    const s = AppState.profile.settings;
+    const tc = document.getElementById('touch-controls');
+    tc.classList.toggle('left-handed', !!s.leftHanded);
+    tc.classList.remove('size-compact', 'size-large');
+    if (s.touchSize === 'compact') tc.classList.add('size-compact');
+    if (s.touchSize === 'large') tc.classList.add('size-large');
+    tc.style.opacity = String(Math.max(0.3, Math.min(1, (s.touchOpacity ?? 95) / 100)));
+
+    const autoBtn = document.getElementById('btn-hud-autorun');
+    if (autoBtn) autoBtn.classList.toggle('active-toggle', !!s.autoRun);
+
+    const showExtras = s.hudExtras !== false;
+    const progWrap = document.getElementById('level-progress-wrap');
+    const swPill = document.getElementById('hud-stopwatch')?.parentElement;
+    if (progWrap && Game.mode !== 'title') progWrap.style.display = showExtras ? 'block' : 'none';
+    if (swPill) swPill.style.display = showExtras ? '' : 'none';
+  }
+
   function updateTouchVisibility() {
     const mode = AppState.profile.settings.touchMode;
-    const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth <= 820;
     const show = mode === 'on' || (mode === 'auto' && isTouchDevice);
     document.getElementById('touch-controls').style.display = show ? 'flex' : 'none';
+    applyHudAndTouchSettings();
   }
 
   function bindEvents() {
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('resize', () => { resizeCanvas(); updateTouchVisibility(); });
+    window.addEventListener('orientationchange', () => setTimeout(() => { resizeCanvas(); updateTouchVisibility(); }, 120));
     window.addEventListener('blur', resetInputs);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && Game.mode === 'playing') pauseGame();
+    });
 
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
@@ -3874,13 +5004,23 @@
         e.preventDefault();
       }
       if (k === 'x' || k === 'shift' || k === 'f') Input.firePressed = true;
-      if ((k === 'p' || k === 'escape') && Game.mode === 'playing') {
-        Game.mode = 'paused';
-        resetInputs();
-        showStateModal('PAUSED', 'Take a breather! Muhib will wait right here.', 'pause');
-      } else if ((k === 'p' || k === 'escape') && Game.mode === 'paused') {
+
+      if (k === 'escape' && Game.mode === 'title') {
         hideAllOverlays();
-        Game.mode = 'playing';
+        document.getElementById('title-screen').classList.add('active');
+        syncTitleScreen();
+        return;
+      }
+      if ((k === 'p' || k === 'escape') && Game.mode === 'playing') {
+        pauseGame();
+      } else if ((k === 'p' || k === 'escape') && Game.mode === 'paused') {
+        if (!document.getElementById('modal-state').classList.contains('active')) {
+          hideAllOverlays();
+          document.getElementById('modal-state').classList.add('active');
+        } else {
+          hideAllOverlays();
+          Game.mode = 'playing';
+        }
       }
       if (k === 'r' && Game.mode === 'playing') {
         startLevel(Game.sourceLevel, true);
@@ -3895,16 +5035,30 @@
       if (k === ' ' || k === 'arrowup' || k === 'w') Input.jump = false;
     });
 
+    // Multi-touch safe Pointer Events (fixes Bug #9 ghost double-fires)
     const bindHold = (id, onDown, onUp) => {
       const el = document.getElementById(id);
-      const start = (ev) => { ev.preventDefault(); el.classList.add('pressed'); onDown(); };
-      const end = (ev) => { ev.preventDefault(); el.classList.remove('pressed'); onUp(); };
-      el.addEventListener('touchstart', start, { passive: false });
-      el.addEventListener('touchend', end, { passive: false });
-      el.addEventListener('touchcancel', end, { passive: false });
-      el.addEventListener('mousedown', start);
-      el.addEventListener('mouseup', end);
-      el.addEventListener('mouseleave', end);
+      const activePointers = new Set();
+      el.addEventListener('pointerdown', (ev) => {
+        ev.preventDefault();
+        try { el.setPointerCapture(ev.pointerId); } catch {}
+        if (activePointers.size === 0) {
+          el.classList.add('pressed');
+          onDown();
+        }
+        activePointers.add(ev.pointerId);
+      });
+      const release = (ev) => {
+        if (!activePointers.has(ev.pointerId)) return;
+        activePointers.delete(ev.pointerId);
+        if (activePointers.size === 0) {
+          el.classList.remove('pressed');
+          onUp();
+        }
+      };
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointercancel', release);
+      el.addEventListener('lostpointercapture', release);
     };
     bindHold('touch-left', () => { Input.left = true; }, () => { Input.left = false; });
     bindHold('touch-right', () => { Input.right = true; }, () => { Input.right = false; });
@@ -3912,17 +5066,89 @@
     bindHold('touch-jump', () => { Input.jump = true; Input.jumpPressed = true; }, () => { Input.jump = false; });
     bindHold('touch-fire', () => { Input.firePressed = true; }, () => {});
 
-    // Title Screen Buttons
-    document.getElementById('btn-play-continue').addEventListener('click', (e) => {
-      SFX.play('click');
-      const idx = parseInt(e.currentTarget.dataset.nextIdx || '0', 10);
-      startLevel(buildCampaignLevel(idx), true);
+    // Daily Login Bonus
+    document.getElementById('btn-daily-bonus').addEventListener('click', async () => {
+      const tk = todayKey();
+      if (AppState.profile.lastDailyBonus === tk) return;
+      AppState.profile.lastDailyBonus = tk;
+      AppState.profile.bankCoins += 25;
+      AppState.profile.career.totalCoins = (AppState.profile.career.totalCoins || 0) + 25;
+      await saveProfile();
+      SFX.play('buy');
+      triggerHaptic(20);
+      showToast('Daily Bonus Claimed: +25 Coins!', ICONS.coin);
     });
+
+    // Hub & Navigation Buttons
+    document.getElementById('tab-home').addEventListener('click', () => {
+      SFX.play('click');
+      hideAllOverlays();
+      document.getElementById('title-screen').classList.add('active');
+    });
+    document.getElementById('touch-controls').addEventListener('contextmenu', (e) => e.preventDefault());
+
+    (() => {
+      const playBtn = document.getElementById('btn-play-continue');
+      let holdStart = 0;
+      let holdTimer = null;
+      let cheatArmed = false;
+      let suppressNextClick = false;
+      let activePointerId = null;
+
+      const clearHold = () => {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        playBtn.classList.remove('cheat-ready');
+        holdStart = 0;
+        activePointerId = null;
+      };
+
+      playBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      playBtn.addEventListener('pointerdown', (e) => {
+        if (e.button && e.button !== 0) return;
+        clearHold();
+        activePointerId = e.pointerId;
+        holdStart = performance.now();
+        cheatArmed = false;
+        try { playBtn.setPointerCapture(e.pointerId); } catch {}
+        holdTimer = setTimeout(() => {
+          cheatArmed = true;
+          playBtn.classList.add('cheat-ready');
+          triggerHaptic(28);
+        }, 10000);
+      });
+
+      const handleRelease = (e) => {
+        if (activePointerId === null || e.pointerId !== activePointerId) return;
+        const heldMs = holdStart ? (performance.now() - holdStart) : 0;
+        const wasArmed = cheatArmed || heldMs >= 10000;
+        clearHold();
+        if (wasArmed) {
+          suppressNextClick = true;
+          activateSecretCheat();
+          setTimeout(() => { suppressNextClick = false; }, 400);
+        }
+      };
+
+      playBtn.addEventListener('pointerup', handleRelease);
+      playBtn.addEventListener('pointercancel', () => { cheatArmed = false; clearHold(); });
+
+      playBtn.addEventListener('click', (e) => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          e.preventDefault();
+          return;
+        }
+        SFX.play('click');
+        const idx = parseInt(e.currentTarget.dataset.nextIdx || '0', 10);
+        startLevel(buildCampaignLevel(idx), true);
+      });
+    })();
     document.getElementById('btn-open-worlds').addEventListener('click', () => openModal('modal-worlds'));
     document.getElementById('btn-play-endless').addEventListener('click', () => {
       SFX.play('click');
       Game.endlessStreak = 0;
-      startLevel(buildEndlessLevel(), true);
+      startLevel(buildEndlessLevel(0), true);
     });
     document.getElementById('btn-open-studio').addEventListener('click', () => openModal('modal-studio'));
     document.getElementById('btn-open-missions').addEventListener('click', () => openModal('modal-missions'));
@@ -3931,15 +5157,39 @@
     document.getElementById('btn-open-trophies').addEventListener('click', () => openModal('modal-trophies'));
     document.getElementById('btn-open-settings').addEventListener('click', () => openModal('modal-settings'));
 
+    const closeCurrentModal = () => {
+      SFX.play('click');
+      hideAllOverlays();
+      if (Game.mode === 'title') {
+        syncTitleScreen();
+        document.getElementById('title-screen').classList.add('active');
+      } else if (Game.mode === 'paused') {
+        document.getElementById('modal-state').classList.add('active');
+      }
+    };
+
     document.querySelectorAll('[data-close-modal]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        SFX.play('click');
-        hideAllOverlays();
-        if (Game.mode === 'title') {
-          syncTitleScreen();
-          document.getElementById('title-screen').classList.add('active');
-        }
+      btn.addEventListener('click', closeCurrentModal);
+    });
+
+    // Tap backdrop to close bottom-sheet modals on mobile/desktop
+    document.querySelectorAll('.overlay:not(#title-screen):not(#modal-state)').forEach(ov => {
+      ov.addEventListener('click', (ev) => {
+        if (ev.target === ov) closeCurrentModal();
       });
+    });
+
+    document.addEventListener('fullscreenchange', () => { syncFullscreenIcons(); resizeCanvas(); });
+    document.addEventListener('webkitfullscreenchange', () => { syncFullscreenIcons(); resizeCanvas(); });
+    document.getElementById('btn-hub-fullscreen').addEventListener('click', toggleFullscreen);
+    document.getElementById('btn-hud-fullscreen').addEventListener('click', toggleFullscreen);
+    document.getElementById('set-fullscreen-btn').addEventListener('click', toggleFullscreen);
+    document.getElementById('btn-hud-autorun').addEventListener('click', async () => {
+      AppState.profile.settings.autoRun = !AppState.profile.settings.autoRun;
+      SFX.play('click');
+      applyHudAndTouchSettings();
+      await saveProfile();
+      showToast(AppState.profile.settings.autoRun ? 'Auto-Run Forward: ON' : 'Auto-Run Forward: OFF', ICONS.check);
     });
 
     // HUD Buttons
@@ -3952,41 +5202,51 @@
     document.getElementById('btn-hud-restart').addEventListener('click', () => {
       if (Game.mode === 'playing') startLevel(Game.sourceLevel, true);
     });
-    document.getElementById('btn-hud-pause').addEventListener('click', () => {
-      if (Game.mode === 'playing') {
-        Game.mode = 'paused';
-        resetInputs();
-        showStateModal('PAUSED', 'Take a breather! Muhib will wait right here.', 'pause');
-      }
-    });
+    document.getElementById('btn-hud-pause').addEventListener('click', () => pauseGame());
 
-    // Studio Canvas Mouse & Touch Painting
+    // Studio Canvas Scaled Pointer Painting (fixes Bug #10)
     const sc = document.getElementById('studio-canvas');
     const paintPoint = (clientX, clientY) => {
       const rect = sc.getBoundingClientRect();
-      const x = Math.floor((clientX - rect.left) / Studio.cell);
-      const y = Math.floor((clientY - rect.top) / Studio.cell);
+      const scaleX = sc.width / rect.width;
+      const scaleY = sc.height / rect.height;
+      const x = Math.floor(((clientX - rect.left) * scaleX) / Studio.cell);
+      const y = Math.floor(((clientY - rect.top) * scaleY) / Studio.cell);
       if (x >= 0 && x < Studio.cols && y >= 0 && y < Studio.rows) {
-        Studio.grid[y][x] = Studio.tool;
-        drawStudioCanvas();
+        if (Studio.grid[y][x] !== Studio.tool) {
+          Studio.grid[y][x] = Studio.tool;
+          drawStudioCanvas();
+          updateStudioStatus();
+        }
       }
     };
-    sc.addEventListener('mousedown', (ev) => { Studio.painting = true; paintPoint(ev.clientX, ev.clientY); });
-    window.addEventListener('mouseup', () => { Studio.painting = false; });
-    sc.addEventListener('mousemove', (ev) => { if (Studio.painting) paintPoint(ev.clientX, ev.clientY); });
-    sc.addEventListener('touchstart', (ev) => {
+    sc.addEventListener('pointerdown', (ev) => {
       ev.preventDefault();
+      pushStudioUndo();
       Studio.painting = true;
-      const t = ev.touches[0];
-      if (t) paintPoint(t.clientX, t.clientY);
-    }, { passive: false });
-    sc.addEventListener('touchmove', (ev) => {
-      ev.preventDefault();
-      const t = ev.touches[0];
-      if (Studio.painting && t) paintPoint(t.clientX, t.clientY);
-    }, { passive: false });
-    sc.addEventListener('touchend', () => { Studio.painting = false; });
+      try { sc.setPointerCapture(ev.pointerId); } catch {}
+      paintPoint(ev.clientX, ev.clientY);
+    });
+    sc.addEventListener('pointermove', (ev) => {
+      if (Studio.painting) paintPoint(ev.clientX, ev.clientY);
+    });
+    const endPaint = () => { Studio.painting = false; };
+    sc.addEventListener('pointerup', endPaint);
+    sc.addEventListener('pointercancel', endPaint);
 
+    document.getElementById('studio-template').addEventListener('change', (e) => {
+      if (!e.target.value) return;
+      applyStudioTemplate(e.target.value);
+      e.target.value = '';
+      SFX.play('click');
+    });
+    document.getElementById('btn-studio-undo').addEventListener('click', () => {
+      if (Studio.undoStack.length === 0) return;
+      Studio.grid = Studio.undoStack.pop();
+      drawStudioCanvas();
+      updateStudioStatus();
+      SFX.play('click');
+    });
     document.getElementById('btn-studio-test').addEventListener('click', () => {
       SFX.play('click');
       startLevel(compileStudioLevel(), true);
@@ -4002,7 +5262,32 @@
     });
     document.getElementById('btn-studio-clear').addEventListener('click', () => {
       resetStudioGrid();
-      drawStudioCanvas();
+      SFX.play('click');
+    });
+    document.getElementById('btn-studio-export-one').addEventListener('click', () => {
+      const compiled = compileStudioLevel();
+      const blob = new Blob([JSON.stringify(compiled, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${compiled.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'muhib-stage'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Custom stage JSON exported!', ICONS.check);
+    });
+    document.getElementById('input-studio-import-one').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!Array.isArray(parsed.grid) || parsed.grid.length !== Studio.rows || !parsed.grid.every(r => Array.isArray(r) && r.length === Studio.cols)) throw new Error('Invalid stage');
+        parsed.id = 'custom_' + Date.now();
+        loadCustomLevelIntoStudio(parsed);
+        showToast('Imported stage into Studio!', ICONS.check);
+      } catch {
+        showToast('Invalid stage JSON file.', ICONS.lock);
+      }
+      e.target.value = '';
     });
 
     // Settings Handlers
@@ -4016,6 +5301,55 @@
       await saveProfile();
       showToast(`Difficulty set to ${e.target.value.toUpperCase()}`, ICONS.check);
     });
+    document.getElementById('set-autorun-toggle').addEventListener('click', async () => {
+      AppState.profile.settings.autoRun = !AppState.profile.settings.autoRun;
+      applyHudAndTouchSettings();
+      await saveProfile();
+      renderSettings();
+      showToast(AppState.profile.settings.autoRun ? 'Auto-Run Forward: ON' : 'Auto-Run Forward: OFF', ICONS.check);
+    });
+    document.getElementById('set-autofire-toggle').addEventListener('click', async () => {
+      AppState.profile.settings.autoFire = !AppState.profile.settings.autoFire;
+      await saveProfile();
+      renderSettings();
+    });
+    document.getElementById('set-doublejump-toggle').addEventListener('click', async () => {
+      AppState.profile.settings.doubleJump = !AppState.profile.settings.doubleJump;
+      await saveProfile();
+      renderSettings();
+    });
+    document.getElementById('set-gamespeed').addEventListener('change', async (e) => {
+      AppState.profile.settings.gameSpeed = parseFloat(e.target.value) || 1;
+      await saveProfile();
+      showToast(`Game Speed: ${AppState.profile.settings.gameSpeed}x`, ICONS.check);
+    });
+    document.getElementById('set-lefthanded-toggle').addEventListener('click', async () => {
+      AppState.profile.settings.leftHanded = !AppState.profile.settings.leftHanded;
+      applyHudAndTouchSettings();
+      await saveProfile();
+      renderSettings();
+    });
+    document.getElementById('set-touch-size').addEventListener('change', async (e) => {
+      AppState.profile.settings.touchSize = e.target.value;
+      applyHudAndTouchSettings();
+      await saveProfile();
+    });
+    document.getElementById('set-touch-opacity').addEventListener('input', async (e) => {
+      AppState.profile.settings.touchOpacity = parseInt(e.target.value, 10) || 95;
+      applyHudAndTouchSettings();
+      await saveProfile();
+    });
+    document.getElementById('set-shake-toggle').addEventListener('click', async () => {
+      AppState.profile.settings.screenShake = AppState.profile.settings.screenShake === false;
+      await saveProfile();
+      renderSettings();
+    });
+    document.getElementById('set-hudextras-toggle').addEventListener('click', async () => {
+      AppState.profile.settings.hudExtras = AppState.profile.settings.hudExtras === false;
+      applyHudAndTouchSettings();
+      await saveProfile();
+      renderSettings();
+    });
     document.getElementById('set-sfx-vol').addEventListener('input', async (e) => {
       const v = parseInt(e.target.value, 10);
       AppState.profile.settings.sfxVolume = v;
@@ -4027,6 +5361,12 @@
       SFX.enabled = AppState.profile.settings.sfxEnabled;
       await saveProfile();
       renderSettings();
+    });
+    document.getElementById('set-haptics-toggle').addEventListener('click', async () => {
+      AppState.profile.settings.hapticsEnabled = !AppState.profile.settings.hapticsEnabled;
+      await saveProfile();
+      renderSettings();
+      if (AppState.profile.settings.hapticsEnabled) triggerHaptic(18);
     });
     document.getElementById('set-touch-toggle').addEventListener('click', async () => {
       const order = ['auto', 'on', 'off'];
@@ -4102,14 +5442,18 @@
       Game.fpsTimer = 0;
     }
 
-    Game.accumulator += dt;
+    const speedMult = Number(AppState.profile.settings.gameSpeed) || 1;
+    Game.accumulator += dt * speedMult;
     const step = 1000 / 60;
-    while (Game.accumulator >= step) {
+    let steps = 0;
+    while (Game.accumulator >= step && steps < 4) {
       stepPhysics();
       Game.accumulator -= step;
+      steps++;
     }
 
     renderGame();
+    renderHeroPreview();
     Game.rafId = requestAnimationFrame(mainLoop);
   }
 
