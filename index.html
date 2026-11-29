@@ -1,11 +1,12 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0f172a">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="#0f172a" name="theme-color"/>
 <title>Super Muhib Bros. — By Yasin Ullah (Dedicated to Muhib Ullah)</title>
 <style>
   :root {
@@ -981,574 +982,550 @@
     #boss-bar-wrap { top: 48px; padding: 4px 8px; }
   }
 </style>
-</head>
+<link href="manifest.json" rel="manifest"/><link href="favicon.ico" rel="icon" type="image/x-icon"/></head>
 <body>
 <div id="app-shell">
-  <div id="game-container">
-    <canvas id="game-canvas"></canvas>
-
-    <!-- IN-GAME HUD -->
-    <div id="hud">
-      <div class="hud-group">
-        <div class="hud-pill" title="World & Level">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-          <span id="hud-level">1-1</span>
-        </div>
-        <div class="hud-pill" title="Lives">
-          <svg viewBox="0 0 24 24" fill="#ef4444"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-          <span id="hud-lives">5</span>
-        </div>
-        <div class="hud-pill" title="Bank Coins">
-          <svg viewBox="0 0 24 24" fill="#f59e0b"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="#fde047"/></svg>
-          <span id="hud-coins">0</span>
-        </div>
-        <div class="hud-pill" title="Star Coins">
-          <svg viewBox="0 0 24 24" fill="#facc15"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          <span id="hud-stars">0/3</span>
-        </div>
-        <div class="hud-pill hud-hide-xs" title="Score">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          <span id="hud-score">0</span>
-        </div>
-        <div class="hud-pill" id="hud-power-pill" style="display:none;" title="Active Power-Up">
-          <svg viewBox="0 0 24 24" fill="#fb923c"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-          <span id="hud-power">BIG</span>
-          <div id="hud-power-bar-wrap"><div id="hud-power-bar"></div></div>
-        </div>
-      </div>
-
-      <div class="hud-group">
-        <div class="hud-pill" id="hud-timer-pill" title="Stage Timer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-          <span id="hud-timer">300</span>
-        </div>
-        <div class="hud-pill hud-hide-xs" title="Speedrun Stopwatch">
-          <span id="hud-stopwatch" style="font-family:monospace;font-size:11.5px;color:#38bdf8;">00:00.0</span>
-        </div>
-        <button class="hud-btn" id="btn-hud-autorun" title="Toggle Auto-Run Forward" aria-label="Toggle Auto-Run Forward">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
-          <span>Auto</span>
-        </button>
-        <button class="hud-btn" id="btn-hud-fullscreen" title="Toggle Fullscreen (F11)" aria-label="Toggle Fullscreen">
-          <svg id="icon-fs-hud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-        </button>
-        <button class="hud-btn" id="btn-hud-sfx" title="Toggle SFX" aria-label="Toggle Sound Effects">
-          <svg id="icon-sfx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-        </button>
-        <button class="hud-btn" id="btn-hud-restart" title="Restart Level (R)" aria-label="Restart Level">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-        </button>
-        <button class="hud-btn" id="btn-hud-pause" title="Pause (P)" aria-label="Pause Menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-          <span>Menu</span>
-        </button>
-      </div>
-    </div>
-
-    <div id="level-progress-wrap">
-      <div id="level-progress-fill"></div>
-    </div>
-
-    <div id="boss-bar-wrap">
-      <div id="boss-bar-title">
-        <span id="boss-name">KING GRUMP-TURNIP</span>
-        <span id="boss-hp-text">5 / 5</span>
-      </div>
-      <div id="boss-bar-track"><div id="boss-bar-fill"></div></div>
-    </div>
-
-    <div id="boss-banner">
-      <div class="bb-tag">Boss Showdown</div>
-      <div class="bb-name" id="boss-banner-name">KING GRUMP-TURNIP</div>
-    </div>
-
-    <!-- MULTI-TOUCH VIRTUAL CONTROLLER -->
-    <div id="touch-controls">
-      <div class="touch-cluster">
-        <button class="touch-btn" id="touch-left" aria-label="Move Left">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <button class="touch-btn btn-down" id="touch-down" aria-label="Crouch or Ground Pound">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="6 9 12 15 18 9"/></svg>
-          <span class="tb-lbl">Slam</span>
-        </button>
-        <button class="touch-btn" id="touch-right" aria-label="Move Right">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
-      </div>
-      <div class="touch-action-arc">
-        <button class="touch-btn btn-fire" id="touch-fire" aria-label="Spicy Fireball">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4-2 6-2 9a4 4 0 0 0 8 0c0-3-2-5-2-7 3 2 5 5 5 9a9 9 0 1 1-18 0c0-4 3-8 9-11z"/></svg>
-          <span class="tb-lbl">Fire</span>
-        </button>
-        <button class="touch-btn btn-jump" id="touch-jump" aria-label="Jump">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="18 15 12 9 6 15"/></svg>
-          <span class="tb-lbl">Jump</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
+<div id="game-container">
+<canvas id="game-canvas"></canvas>
+<!-- IN-GAME HUD -->
+<div id="hud">
+<div class="hud-group">
+<div class="hud-pill" title="World &amp; Level">
+<svg fill="none" stroke="#60a5fa" stroke-width="2.2" viewbox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" x2="4" y1="22" y2="15"></line></svg>
+<span id="hud-level">1-1</span>
+</div>
+<div class="hud-pill" title="Lives">
+<svg fill="#ef4444" viewbox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+<span id="hud-lives">5</span>
+</div>
+<div class="hud-pill" title="Bank Coins">
+<svg fill="#f59e0b" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" fill="#fde047" r="5"></circle></svg>
+<span id="hud-coins">0</span>
+</div>
+<div class="hud-pill" title="Star Coins">
+<svg fill="#facc15" viewbox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+<span id="hud-stars">0/3</span>
+</div>
+<div class="hud-pill hud-hide-xs" title="Score">
+<svg fill="none" stroke="#34d399" stroke-width="2.2" viewbox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+<span id="hud-score">0</span>
+</div>
+<div class="hud-pill" id="hud-power-pill" style="display:none;" title="Active Power-Up">
+<svg fill="#fb923c" viewbox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"></path></svg>
+<span id="hud-power">BIG</span>
+<div id="hud-power-bar-wrap"><div id="hud-power-bar"></div></div>
+</div>
+</div>
+<div class="hud-group">
+<div class="hud-pill" id="hud-timer-pill" title="Stage Timer">
+<svg fill="none" stroke="#cbd5e1" stroke-width="2.2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg>
+<span id="hud-timer">300</span>
+</div>
+<div class="hud-pill hud-hide-xs" title="Speedrun Stopwatch">
+<span id="hud-stopwatch" style="font-family:monospace;font-size:11.5px;color:#38bdf8;">00:00.0</span>
+</div>
+<button aria-label="Toggle Auto-Run Forward" class="hud-btn" id="btn-hud-autorun" title="Toggle Auto-Run Forward">
+<svg fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" x2="19" y1="5" y2="19"></line></svg>
+<span>Auto</span>
+</button>
+<button aria-label="Toggle Fullscreen" class="hud-btn" id="btn-hud-fullscreen" title="Toggle Fullscreen (F11)">
+<svg fill="none" id="icon-fs-hud" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" x2="14" y1="3" y2="10"></line><line x1="3" x2="10" y1="21" y2="14"></line></svg>
+</button>
+<button aria-label="Toggle Sound Effects" class="hud-btn" id="btn-hud-sfx" title="Toggle SFX">
+<svg fill="none" id="icon-sfx" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+</button>
+<button aria-label="Restart Level" class="hud-btn" id="btn-hud-restart" title="Restart Level (R)">
+<svg fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+</button>
+<button aria-label="Pause Menu" class="hud-btn" id="btn-hud-pause" title="Pause (P)">
+<svg fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><rect height="16" width="4" x="6" y="4"></rect><rect height="16" width="4" x="14" y="4"></rect></svg>
+<span>Menu</span>
+</button>
+</div>
+</div>
+<div id="level-progress-wrap">
+<div id="level-progress-fill"></div>
+</div>
+<div id="boss-bar-wrap">
+<div id="boss-bar-title">
+<span id="boss-name">KING GRUMP-TURNIP</span>
+<span id="boss-hp-text">5 / 5</span>
+</div>
+<div id="boss-bar-track"><div id="boss-bar-fill"></div></div>
+</div>
+<div id="boss-banner">
+<div class="bb-tag">Boss Showdown</div>
+<div class="bb-name" id="boss-banner-name">KING GRUMP-TURNIP</div>
+</div>
+<!-- MULTI-TOUCH VIRTUAL CONTROLLER -->
+<div id="touch-controls">
+<div class="touch-cluster">
+<button aria-label="Move Left" class="touch-btn" id="touch-left">
+<svg fill="none" stroke="currentColor" stroke-width="2.8" viewbox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+</button>
+<button aria-label="Crouch or Ground Pound" class="touch-btn btn-down" id="touch-down">
+<svg fill="none" stroke="currentColor" stroke-width="2.8" viewbox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+<span class="tb-lbl">Slam</span>
+</button>
+<button aria-label="Move Right" class="touch-btn" id="touch-right">
+<svg fill="none" stroke="currentColor" stroke-width="2.8" viewbox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+</button>
+</div>
+<div class="touch-action-arc">
+<button aria-label="Spicy Fireball" class="touch-btn btn-fire" id="touch-fire">
+<svg fill="currentColor" viewbox="0 0 24 24"><path d="M12 2c1 4-2 6-2 9a4 4 0 0 0 8 0c0-3-2-5-2-7 3 2 5 5 5 9a9 9 0 1 1-18 0c0-4 3-8 9-11z"></path></svg>
+<span class="tb-lbl">Fire</span>
+</button>
+<button aria-label="Jump" class="touch-btn btn-jump" id="touch-jump">
+<svg fill="none" stroke="currentColor" stroke-width="2.8" viewbox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
+<span class="tb-lbl">Jump</span>
+</button>
+</div>
+</div>
+</div>
+<!-- =====================================================================
        TITLE / MOBILE-FIRST GAME HUB OVERLAY
        ===================================================================== -->
-  <div class="overlay active" id="title-screen">
-    <div class="hub-shell">
-      <div class="hub-topbar">
-        <div class="hub-currencies">
-          <div class="hud-pill" title="Bank Coins">
-            <svg viewBox="0 0 24 24" fill="#f59e0b"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="#fde047"/></svg>
-            <span id="hub-top-coins">0</span>
-          </div>
-          <div class="hud-pill" title="Total Star Coins">
-            <svg viewBox="0 0 24 24" fill="#facc15"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            <span id="hub-top-stars">0/60</span>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;">
-          <button class="btn btn-ghost btn-sm" id="btn-hub-fullscreen" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
-            <svg id="icon-fs-hub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-          </button>
-          <button class="btn btn-gold btn-sm" id="btn-daily-bonus">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
-            <span id="daily-bonus-label">Daily +25</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="hub-scroll">
-        <div class="title-card">
-          <div class="dedication-badge">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="#ef4444"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-            <span>By Yasin Ullah &bull; Dedicated to Muhib Ullah</span>
-          </div>
-          <div class="game-logo">SUPER MUHIB BROS.</div>
-          <div class="game-subtitle">20 Levels &bull; 5 Bosses &bull; Wall-Jump &amp; Ground-Pound &bull; Level Studio</div>
-
-          <div class="hero-stage-preview">
-            <canvas id="hero-preview-canvas" width="72" height="72"></canvas>
-            <div class="hero-stage-info">
-              <div class="hsi-name" id="hub-hero-name">Muhib Ullah &bull; Classic Muhib</div>
-              <div class="hsi-sub" id="hub-hero-sub">Next Stage: 1-1 Turnip Meadow &bull; Classic Mode</div>
-            </div>
-            <button class="btn btn-ghost btn-sm" id="btn-open-guide" title="Field Guide">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-              <span>Guide</span>
-            </button>
-          </div>
-
-          <div class="stats-strip">
-            <div class="stat-mini">
-              <div class="val" id="title-levels-cleared">0 / 20</div>
-              <div class="lbl">Cleared</div>
-            </div>
-            <div class="stat-mini">
-              <div class="val" id="title-stars-total">0 / 60</div>
-              <div class="lbl">Star Coins</div>
-            </div>
-            <div class="stat-mini">
-              <div class="val" id="title-bank-coins">0</div>
-              <div class="lbl">Bank Coins</div>
-            </div>
-            <div class="stat-mini">
-              <div class="val" id="title-db-status">IndexedDB</div>
-              <div class="lbl">Save Engine</div>
-            </div>
-          </div>
-
-          <div class="hub-cta-grid">
-            <button class="btn btn-primary" id="btn-play-continue">
-              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <span id="btn-play-label">Play Adventure (1-1)</span>
-            </button>
-            <button class="btn btn-purple" id="btn-play-endless">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>
-              <span>Endless</span>
-            </button>
-            <button class="btn btn-blue" id="btn-open-studio">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-              <span>Studio</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- REACT NATIVE STYLE BOTTOM TAB BAR -->
-      <nav class="rn-tabbar" aria-label="Main Navigation">
-        <button class="rn-tab active" id="tab-home">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span>Play</span>
-        </button>
-        <button class="rn-tab" id="btn-open-worlds">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          <span>Worlds</span>
-        </button>
-        <button class="rn-tab" id="btn-open-shop">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
-          <span>Shop</span>
-        </button>
-        <button class="rn-tab" id="btn-open-missions">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span>Missions</span>
-          <span class="badge-dot" id="missions-badge" style="display:none;">0</span>
-        </button>
-        <button class="rn-tab" id="btn-open-trophies">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/><path d="M4 22h16"/></svg>
-          <span>Ranks</span>
-        </button>
-        <button class="rn-tab" id="btn-open-settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09"/></svg>
-          <span>Settings</span>
-        </button>
-      </nav>
-    </div>
-  </div>
-
-  <!-- WORLD MAP MODAL -->
-  <div class="overlay" id="modal-worlds">
-    <div class="modal-box">
-      <div class="sheet-handle"></div>
-      <div class="modal-header">
-        <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          <span>World Map — 20 Levels + Custom</span>
-        </div>
-        <button class="btn btn-ghost btn-sm" data-close-modal="modal-worlds">Close</button>
-      </div>
-      <div class="modal-body">
-        <div class="world-tabs" id="world-tabs"></div>
-        <div class="levels-grid" id="levels-grid"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- DAILY MISSIONS MODAL -->
-  <div class="overlay" id="modal-missions">
-    <div class="modal-box" style="max-width:740px;">
-      <div class="sheet-handle"></div>
-      <div class="modal-header">
-        <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span>Daily Hero Missions</span>
-        </div>
-        <button class="btn btn-ghost btn-sm" data-close-modal="modal-missions">Close</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size:12.5px;color:#94a3b8;margin-bottom:12px;">Complete daily challenges to earn bonus coins for Muhib's Costume Shop. Progress auto-saves to IndexedDB.</p>
-        <div class="card-grid" id="missions-grid"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- FIELD GUIDE / BESTIARY MODAL -->
-  <div class="overlay" id="modal-guide">
-    <div class="modal-box">
-      <div class="sheet-handle"></div>
-      <div class="modal-header">
-        <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          <span>Muhib's Field Guide &amp; Bestiary</span>
-        </div>
-        <button class="btn btn-ghost btn-sm" data-close-modal="modal-guide">Close</button>
-      </div>
-      <div class="modal-body" id="guide-body"></div>
-    </div>
-  </div>
-
-  <!-- SHOP MODAL -->
-  <div class="overlay" id="modal-shop">
-    <div class="modal-box">
-      <div class="sheet-handle"></div>
-      <div class="modal-header">
-        <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
-          <span>Costume &amp; Upgrade Shop</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div class="hud-pill">
-            <svg viewBox="0 0 24 24" fill="#f59e0b"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="#fde047"/></svg>
-            <span id="shop-coins">0</span>
-          </div>
-          <button class="btn btn-ghost btn-sm" data-close-modal="modal-shop">Close</button>
-        </div>
-      </div>
-      <div class="modal-body">
-        <h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;letter-spacing:0.05em;">Funny Costumes (Custom Visual Gear)</h3>
-        <div class="card-grid" id="shop-skins-grid" style="margin-bottom:16px;"></div>
-        <h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;letter-spacing:0.05em;">Permanent Hero Upgrades</h3>
-        <div class="card-grid" id="shop-upgrades-grid"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TROPHIES, CAREER STATS & LEADERBOARD MODAL -->
-  <div class="overlay" id="modal-trophies">
-    <div class="modal-box">
-      <div class="sheet-handle"></div>
-      <div class="modal-header">
-        <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.2"><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/><path d="M4 22h16"/></svg>
-          <span>Career Stats, Trophies &amp; Ranks</span>
-        </div>
-        <button class="btn btn-ghost btn-sm" data-close-modal="modal-trophies">Close</button>
-      </div>
-      <div class="modal-body">
-        <h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;letter-spacing:0.05em;">Career Stats</h3>
-        <div class="stats-strip" id="career-stats-grid" style="margin-bottom:16px;"></div>
-        <h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;letter-spacing:0.05em;">Achievements (<span id="trophy-count">0/15</span>)</h3>
-        <div class="card-grid" id="trophies-grid" style="margin-bottom:18px;"></div>
-        <h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;letter-spacing:0.05em;">IndexedDB Local Leaderboard</h3>
-        <div style="overflow-x:auto;background:var(--bg-card);border-radius:14px;border:1px solid var(--border-soft);">
-          <table class="data-table">
-            <thead>
-              <tr><th>#</th><th>Player</th><th>Mode / Level</th><th>Score</th><th>Time</th><th>Date</th></tr>
-            </thead>
-            <tbody id="leaderboard-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- LEVEL STUDIO MODAL -->
-  <div class="overlay" id="modal-studio">
-    <div class="modal-box" style="max-width:980px;">
-      <div class="sheet-handle"></div>
-      <div class="modal-header">
-        <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          <span>Level Studio — Build, Test &amp; Share</span>
-        </div>
-        <button class="btn btn-ghost btn-sm" data-close-modal="modal-studio">Close</button>
-      </div>
-      <div class="modal-body">
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;">
-          <input type="text" id="studio-name" value="Muhib's Wacky Stage" placeholder="Level Name" maxlength="32" style="flex:1;min-width:160px;">
-          <select id="studio-theme" aria-label="Stage Theme">
-            <option value="0">Wacky Meadow</option>
-            <option value="1">Cheese Caverns</option>
-            <option value="2">Snow-Cone Peaks</option>
-            <option value="3">Spicy Lava Kitchen</option>
-            <option value="4">Sky-High Fortress</option>
-          </select>
-          <select id="studio-template" aria-label="Quick Template">
-            <option value="">Load Preset...</option>
-            <option value="flat">Flat Ground</option>
-            <option value="obstacle">Obstacle Course</option>
-            <option value="sky">Sky Islands</option>
-          </select>
-          <button class="btn btn-ghost btn-sm" id="btn-studio-undo">Undo</button>
-          <button class="btn btn-primary btn-sm" id="btn-studio-test">Play Test</button>
-          <button class="btn btn-gold btn-sm" id="btn-studio-save">Save to DB</button>
-          <button class="btn btn-ghost btn-sm" id="btn-studio-clear">Reset</button>
-        </div>
-        <div class="studio-toolbar" id="studio-palette"></div>
-        <div id="studio-canvas-wrap">
-          <canvas id="studio-canvas" width="1440" height="360"></canvas>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:11.5px;color:#94a3b8;margin-bottom:10px;">
-          <span id="studio-status">Tap or drag to paint tiles &amp; enemies. Scroll horizontally for longer stages.</span>
-          <div style="display:flex;gap:6px;">
-            <button class="btn btn-ghost btn-sm" id="btn-studio-export-one">Export Stage JSON</button>
-            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
-              Import Stage
-              <input type="file" id="input-studio-import-one" accept=".json" style="display:none;">
-            </label>
-          </div>
-        </div>
-        <h4 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;">Saved Custom Levels</h4>
-        <div class="levels-grid" id="studio-saved-list"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SETTINGS & INDEXEDDB MODAL -->
-  <div class="overlay" id="modal-settings">
-    <div class="modal-box" style="max-width:700px;">
-      <div class="sheet-handle"></div>
-      <div class="modal-header">
-        <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33"/></svg>
-          <span>Settings, Controls &amp; IndexedDB</span>
-        </div>
-        <button class="btn btn-ghost btn-sm" data-close-modal="modal-settings">Close</button>
-      </div>
-      <div class="modal-body">
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Player Callsign</div>
-            <div class="setting-sub">Shown on leaderboard &amp; in-game banners</div>
-          </div>
-          <input type="text" id="set-player-name" value="Muhib Ullah" maxlength="20">
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Fullscreen Display</div>
-            <div class="setting-sub">Expand game to fill your entire screen</div>
-          </div>
-          <button class="btn btn-blue btn-sm" id="set-fullscreen-btn">Enter Fullscreen</button>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Difficulty Mode</div>
-            <div class="setting-sub">Casual (+2 lives), Classic (balanced), Chaos (1.5x score)</div>
-          </div>
-          <select id="set-difficulty">
-            <option value="casual">Casual (Chill)</option>
-            <option value="classic">Classic (Standard)</option>
-            <option value="chaos">Chaos (Hardcore 1.5x)</option>
-          </select>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Auto-Run Forward (Runner Mode)</div>
-            <div class="setting-sub">Muhib runs forward automatically — great for one-handed mobile play (hold Left to brake)</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" id="set-autorun-toggle">OFF</button>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Auto-Fire Spicy Fireballs</div>
-            <div class="setting-sub">Automatically shoots fireballs when Spicy Power is active</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" id="set-autofire-toggle">OFF</button>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Double-Jump Assist</div>
-            <div class="setting-sub">Allow an extra mid-air flutter jump for easier platforming</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" id="set-doublejump-toggle">OFF</button>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Game Speed</div>
-            <div class="setting-sub">Adjust physics speed for chill practice or turbo speedruns</div>
-          </div>
-          <select id="set-gamespeed">
-            <option value="0.75">0.75x (Slow / Chill)</option>
-            <option value="1">1.0x (Normal)</option>
-            <option value="1.25">1.25x (Turbo)</option>
-          </select>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Sound Effects (SFX Only, No Music)</div>
-            <div class="setting-sub">Procedural boings, ground-pounds, chimes &amp; warnings</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <input type="range" id="set-sfx-vol" min="0" max="100" value="75">
-            <button class="btn btn-ghost btn-sm" id="set-sfx-toggle">ON</button>
-          </div>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Mobile Haptic Vibration</div>
-            <div class="setting-sub">Subtle tactile pulse on jump, stomp &amp; slam (supported phones)</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" id="set-haptics-toggle">ON</button>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">On-Screen Touch Controls</div>
-            <div class="setting-sub">Show virtual D-Pad, Slam, Jump &amp; Fire buttons</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" id="set-touch-toggle">AUTO</button>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Left-Handed Touch Layout</div>
-            <div class="setting-sub">Swap D-Pad to right thumb and Jump/Fire to left thumb</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" id="set-lefthanded-toggle">OFF</button>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Touch Button Size &amp; Opacity</div>
-            <div class="setting-sub">Customize mobile virtual controller ergonomics</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <select id="set-touch-size" aria-label="Touch Button Size">
-              <option value="compact">Compact</option>
-              <option value="medium">Medium</option>
-              <option value="large">Large</option>
-            </select>
-            <input type="range" id="set-touch-opacity" min="30" max="100" value="95" aria-label="Touch Opacity">
-          </div>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Screen Shake Effects</div>
-            <div class="setting-sub">Camera impact shake on Ground-Pound, brick smash &amp; boss hits</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" id="set-shake-toggle">ON</button>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Show Progress Bar &amp; Speedrun Clock</div>
-            <div class="setting-sub">Toggle extra HUD indicators for a cleaner view</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" id="set-hudextras-toggle">ON</button>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Unlock All 20 Levels (Sandbox Mode)</div>
-            <div class="setting-sub">Jump straight into any world or boss fight</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" id="set-unlock-all">OFF</button>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Telemetry &amp; Hitbox Overlay</div>
-            <div class="setting-sub">Show FPS, physics velocity, scale &amp; entity hitboxes</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" id="set-debug-toggle">OFF</button>
-        </div>
-
-        <h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin:14px 0 8px;">IndexedDB Storage Inspector</h3>
-        <div class="setting-row" style="flex-direction:column;align-items:stretch;">
-          <div id="db-inspector-stats" style="font-size:12px;color:#cbd5e1;line-height:1.6;">Loading IndexedDB stats...</div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
-            <button class="btn btn-blue btn-sm" id="btn-db-export">Export Save JSON</button>
-            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
-              Import Save JSON
-              <input type="file" id="input-db-import" accept=".json" style="display:none;">
-            </label>
-            <button class="btn btn-red btn-sm" id="btn-db-reset-ask">Reset All Save Data</button>
-          </div>
-          <div class="confirm-bar" id="db-reset-confirm">
-            <span style="font-size:12px;font-weight:700;color:#fca5a5;">Permanently wipe IndexedDB progress, coins, missions &amp; custom levels?</span>
-            <div style="display:flex;gap:6px;">
-              <button class="btn btn-red btn-sm" id="btn-db-reset-yes">Yes, Wipe</button>
-              <button class="btn btn-ghost btn-sm" id="btn-db-reset-no">Cancel</button>
-            </div>
-          </div>
-        </div>
-
-        <div style="margin-top:12px;padding:12px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);border-radius:14px;font-size:12px;color:#cbd5e1;line-height:1.6;">
-          <strong>Desktop &amp; Gamepad Controls:</strong> Arrow Keys / A,D to Move &bull; Space / W / Up to Jump (and Wall-Jump!) &bull; Down / S to Crouch or Air Ground-Pound &bull; X / Shift / F for Spicy Fireball &bull; P / Esc to Pause &bull; R to Restart. Bluetooth/USB Gamepads supported automatically.
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PAUSE / LEVEL COMPLETE / GAME OVER MODAL -->
-  <div class="overlay" id="modal-state">
-    <div class="modal-box" style="max-width:440px;text-align:center;">
-      <div class="modal-header" style="justify-content:center;">
-        <div class="modal-title" id="state-title">PAUSED</div>
-      </div>
-      <div class="modal-body">
-        <p id="state-subtitle" style="font-size:13.5px;color:#cbd5e1;margin-bottom:14px;line-height:1.5;"></p>
-        <div id="state-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;"></div>
-        <div style="display:flex;flex-direction:column;gap:8px;" id="state-actions"></div>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast-container"></div>
+<div class="overlay active" id="title-screen">
+<div class="hub-shell">
+<div class="hub-topbar">
+<div class="hub-currencies">
+<div class="hud-pill" title="Bank Coins">
+<svg fill="#f59e0b" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" fill="#fde047" r="5"></circle></svg>
+<span id="hub-top-coins">0</span>
 </div>
-
+<div class="hud-pill" title="Total Star Coins">
+<svg fill="#facc15" viewbox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+<span id="hub-top-stars">0/60</span>
+</div>
+</div>
+<div style="display:flex;align-items:center;gap:6px;">
+<button aria-label="Toggle Fullscreen" class="btn btn-ghost btn-sm" id="btn-hub-fullscreen" title="Toggle Fullscreen">
+<svg fill="none" id="icon-fs-hub" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" x2="14" y1="3" y2="10"></line><line x1="3" x2="10" y1="21" y2="14"></line></svg>
+</button>
+<button class="btn btn-gold btn-sm" id="btn-daily-bonus">
+<svg fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect height="5" width="20" x="2" y="7"></rect><line x1="12" x2="12" y1="22" y2="7"></line></svg>
+<span id="daily-bonus-label">Daily +25</span>
+</button>
+</div>
+</div>
+<div class="hub-scroll">
+<div class="title-card">
+<div class="dedication-badge">
+<svg fill="#ef4444" height="14" viewbox="0 0 24 24" width="14"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+<span>By Yasin Ullah • Dedicated to Muhib Ullah</span>
+</div>
+<div class="game-logo">SUPER MUHIB BROS.</div>
+<div class="game-subtitle">20 Levels • 5 Bosses • Wall-Jump &amp; Ground-Pound • Level Studio</div>
+<div class="hero-stage-preview">
+<canvas height="72" id="hero-preview-canvas" width="72"></canvas>
+<div class="hero-stage-info">
+<div class="hsi-name" id="hub-hero-name">Muhib Ullah • Classic Muhib</div>
+<div class="hsi-sub" id="hub-hero-sub">Next Stage: 1-1 Turnip Meadow • Classic Mode</div>
+</div>
+<button class="btn btn-ghost btn-sm" id="btn-open-guide" title="Field Guide">
+<svg fill="none" stroke="#4ade80" stroke-width="2.2" viewbox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+<span>Guide</span>
+</button>
+</div>
+<div class="stats-strip">
+<div class="stat-mini">
+<div class="val" id="title-levels-cleared">0 / 20</div>
+<div class="lbl">Cleared</div>
+</div>
+<div class="stat-mini">
+<div class="val" id="title-stars-total">0 / 60</div>
+<div class="lbl">Star Coins</div>
+</div>
+<div class="stat-mini">
+<div class="val" id="title-bank-coins">0</div>
+<div class="lbl">Bank Coins</div>
+</div>
+<div class="stat-mini">
+<div class="val" id="title-db-status">IndexedDB</div>
+<div class="lbl">Save Engine</div>
+</div>
+</div>
+<div class="hub-cta-grid">
+<button class="btn btn-primary" id="btn-play-continue">
+<svg fill="currentColor" viewbox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+<span id="btn-play-label">Play Adventure (1-1)</span>
+</button>
+<button class="btn btn-purple" id="btn-play-endless">
+<svg fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"></path></svg>
+<span>Endless</span>
+</button>
+<button class="btn btn-blue" id="btn-open-studio">
+<svg fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+<span>Studio</span>
+</button>
+</div>
+</div>
+</div>
+<!-- REACT NATIVE STYLE BOTTOM TAB BAR -->
+<nav aria-label="Main Navigation" class="rn-tabbar">
+<button class="rn-tab active" id="tab-home">
+<svg fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+<span>Play</span>
+</button>
+<button class="rn-tab" id="btn-open-worlds">
+<svg fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" x2="22" y1="12" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+<span>Worlds</span>
+</button>
+<button class="rn-tab" id="btn-open-shop">
+<svg fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" x2="21" y1="6" y2="6"></line></svg>
+<span>Shop</span>
+</button>
+<button class="rn-tab" id="btn-open-missions">
+<svg fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+<span>Missions</span>
+<span class="badge-dot" id="missions-badge" style="display:none;">0</span>
+</button>
+<button class="rn-tab" id="btn-open-trophies">
+<svg fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path><path d="M4 22h16"></path></svg>
+<span>Ranks</span>
+</button>
+<button class="rn-tab" id="btn-open-settings">
+<svg fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09"></path></svg>
+<span>Settings</span>
+</button>
+</nav>
+</div>
+</div>
+<!-- WORLD MAP MODAL -->
+<div class="overlay" id="modal-worlds">
+<div class="modal-box">
+<div class="sheet-handle"></div>
+<div class="modal-header">
+<div class="modal-title">
+<svg fill="none" height="20" stroke="#f59e0b" stroke-width="2.2" viewbox="0 0 24 24" width="20"><circle cx="12" cy="12" r="10"></circle><line x1="2" x2="22" y1="12" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+<span>World Map — 20 Levels + Custom</span>
+</div>
+<button class="btn btn-ghost btn-sm" data-close-modal="modal-worlds">Close</button>
+</div>
+<div class="modal-body">
+<div class="world-tabs" id="world-tabs"></div>
+<div class="levels-grid" id="levels-grid"></div>
+</div>
+</div>
+</div>
+<!-- DAILY MISSIONS MODAL -->
+<div class="overlay" id="modal-missions">
+<div class="modal-box" style="max-width:740px;">
+<div class="sheet-handle"></div>
+<div class="modal-header">
+<div class="modal-title">
+<svg fill="none" height="20" stroke="#38bdf8" stroke-width="2.2" viewbox="0 0 24 24" width="20"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+<span>Daily Hero Missions</span>
+</div>
+<button class="btn btn-ghost btn-sm" data-close-modal="modal-missions">Close</button>
+</div>
+<div class="modal-body">
+<p style="font-size:12.5px;color:#94a3b8;margin-bottom:12px;">Complete daily challenges to earn bonus coins for Muhib's Costume Shop. Progress auto-saves to IndexedDB.</p>
+<div class="card-grid" id="missions-grid"></div>
+</div>
+</div>
+</div>
+<!-- FIELD GUIDE / BESTIARY MODAL -->
+<div class="overlay" id="modal-guide">
+<div class="modal-box">
+<div class="sheet-handle"></div>
+<div class="modal-header">
+<div class="modal-title">
+<svg fill="none" height="20" stroke="#4ade80" stroke-width="2.2" viewbox="0 0 24 24" width="20"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+<span>Muhib's Field Guide &amp; Bestiary</span>
+</div>
+<button class="btn btn-ghost btn-sm" data-close-modal="modal-guide">Close</button>
+</div>
+<div class="modal-body" id="guide-body"></div>
+</div>
+</div>
+<!-- SHOP MODAL -->
+<div class="overlay" id="modal-shop">
+<div class="modal-box">
+<div class="sheet-handle"></div>
+<div class="modal-header">
+<div class="modal-title">
+<svg fill="none" height="20" stroke="#f59e0b" stroke-width="2.2" viewbox="0 0 24 24" width="20"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" x2="21" y1="6" y2="6"></line></svg>
+<span>Costume &amp; Upgrade Shop</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;">
+<div class="hud-pill">
+<svg fill="#f59e0b" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" fill="#fde047" r="5"></circle></svg>
+<span id="shop-coins">0</span>
+</div>
+<button class="btn btn-ghost btn-sm" data-close-modal="modal-shop">Close</button>
+</div>
+</div>
+<div class="modal-body">
+<h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;letter-spacing:0.05em;">Funny Costumes (Custom Visual Gear)</h3>
+<div class="card-grid" id="shop-skins-grid" style="margin-bottom:16px;"></div>
+<h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;letter-spacing:0.05em;">Permanent Hero Upgrades</h3>
+<div class="card-grid" id="shop-upgrades-grid"></div>
+</div>
+</div>
+</div>
+<!-- TROPHIES, CAREER STATS & LEADERBOARD MODAL -->
+<div class="overlay" id="modal-trophies">
+<div class="modal-box">
+<div class="sheet-handle"></div>
+<div class="modal-header">
+<div class="modal-title">
+<svg fill="none" height="20" stroke="#facc15" stroke-width="2.2" viewbox="0 0 24 24" width="20"><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path><path d="M4 22h16"></path></svg>
+<span>Career Stats, Trophies &amp; Ranks</span>
+</div>
+<button class="btn btn-ghost btn-sm" data-close-modal="modal-trophies">Close</button>
+</div>
+<div class="modal-body">
+<h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;letter-spacing:0.05em;">Career Stats</h3>
+<div class="stats-strip" id="career-stats-grid" style="margin-bottom:16px;"></div>
+<h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;letter-spacing:0.05em;">Achievements (<span id="trophy-count">0/15</span>)</h3>
+<div class="card-grid" id="trophies-grid" style="margin-bottom:18px;"></div>
+<h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;letter-spacing:0.05em;">IndexedDB Local Leaderboard</h3>
+<div style="overflow-x:auto;background:var(--bg-card);border-radius:14px;border:1px solid var(--border-soft);">
+<table class="data-table">
+<thead>
+<tr><th>#</th><th>Player</th><th>Mode / Level</th><th>Score</th><th>Time</th><th>Date</th></tr>
+</thead>
+<tbody id="leaderboard-body"></tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<!-- LEVEL STUDIO MODAL -->
+<div class="overlay" id="modal-studio">
+<div class="modal-box" style="max-width:980px;">
+<div class="sheet-handle"></div>
+<div class="modal-header">
+<div class="modal-title">
+<svg fill="none" height="20" stroke="#60a5fa" stroke-width="2.2" viewbox="0 0 24 24" width="20"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+<span>Level Studio — Build, Test &amp; Share</span>
+</div>
+<button class="btn btn-ghost btn-sm" data-close-modal="modal-studio">Close</button>
+</div>
+<div class="modal-body">
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;">
+<input id="studio-name" maxlength="32" placeholder="Level Name" style="flex:1;min-width:160px;" type="text" value="Muhib's Wacky Stage"/>
+<select aria-label="Stage Theme" id="studio-theme">
+<option value="0">Wacky Meadow</option>
+<option value="1">Cheese Caverns</option>
+<option value="2">Snow-Cone Peaks</option>
+<option value="3">Spicy Lava Kitchen</option>
+<option value="4">Sky-High Fortress</option>
+</select>
+<select aria-label="Quick Template" id="studio-template">
+<option value="">Load Preset...</option>
+<option value="flat">Flat Ground</option>
+<option value="obstacle">Obstacle Course</option>
+<option value="sky">Sky Islands</option>
+</select>
+<button class="btn btn-ghost btn-sm" id="btn-studio-undo">Undo</button>
+<button class="btn btn-primary btn-sm" id="btn-studio-test">Play Test</button>
+<button class="btn btn-gold btn-sm" id="btn-studio-save">Save to DB</button>
+<button class="btn btn-ghost btn-sm" id="btn-studio-clear">Reset</button>
+</div>
+<div class="studio-toolbar" id="studio-palette"></div>
+<div id="studio-canvas-wrap">
+<canvas height="360" id="studio-canvas" width="1440"></canvas>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:11.5px;color:#94a3b8;margin-bottom:10px;">
+<span id="studio-status">Tap or drag to paint tiles &amp; enemies. Scroll horizontally for longer stages.</span>
+<div style="display:flex;gap:6px;">
+<button class="btn btn-ghost btn-sm" id="btn-studio-export-one">Export Stage JSON</button>
+<label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+              Import Stage
+              <input accept=".json" id="input-studio-import-one" style="display:none;" type="file"/>
+</label>
+</div>
+</div>
+<h4 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;">Saved Custom Levels</h4>
+<div class="levels-grid" id="studio-saved-list"></div>
+</div>
+</div>
+</div>
+<!-- SETTINGS & INDEXEDDB MODAL -->
+<div class="overlay" id="modal-settings">
+<div class="modal-box" style="max-width:700px;">
+<div class="sheet-handle"></div>
+<div class="modal-header">
+<div class="modal-title">
+<svg fill="none" height="20" stroke="#94a3b8" stroke-width="2.2" viewbox="0 0 24 24" width="20"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33"></path></svg>
+<span>Settings, Controls &amp; IndexedDB</span>
+</div>
+<button class="btn btn-ghost btn-sm" data-close-modal="modal-settings">Close</button>
+</div>
+<div class="modal-body">
+<div class="setting-row">
+<div>
+<div class="setting-label">Player Callsign</div>
+<div class="setting-sub">Shown on leaderboard &amp; in-game banners</div>
+</div>
+<input id="set-player-name" maxlength="20" type="text" value="Muhib Ullah"/>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-label">Fullscreen Display</div>
+<div class="setting-sub">Expand game to fill your entire screen</div>
+</div>
+<button class="btn btn-blue btn-sm" id="set-fullscreen-btn">Enter Fullscreen</button>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-label">Difficulty Mode</div>
+<div class="setting-sub">Casual (+2 lives), Classic (balanced), Chaos (1.5x score)</div>
+</div>
+<select id="set-difficulty">
+<option value="casual">Casual (Chill)</option>
+<option value="classic">Classic (Standard)</option>
+<option value="chaos">Chaos (Hardcore 1.5x)</option>
+</select>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-label">Auto-Run Forward (Runner Mode)</div>
+<div class="setting-sub">Muhib runs forward automatically — great for one-handed mobile play (hold Left to brake)</div>
+</div>
+<button class="btn btn-ghost btn-sm" id="set-autorun-toggle">OFF</button>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-label">Auto-Fire Spicy Fireballs</div>
+<div class="setting-sub">Automatically shoots fireballs when Spicy Power is active</div>
+</div>
+<button class="btn btn-ghost btn-sm" id="set-autofire-toggle">OFF</button>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-label">Double-Jump Assist</div>
+<div class="setting-sub">Allow an extra mid-air flutter jump for easier platforming</div>
+</div>
+<button class="btn btn-ghost btn-sm" id="set-doublejump-toggle">OFF</button>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-label">Game Speed</div>
+<div class="setting-sub">Adjust physics speed for chill practice or turbo speedruns</div>
+</div>
+<select id="set-gamespeed">
+<option value="0.75">0.75x (Slow / Chill)</option>
+<option value="1">1.0x (Normal)</option>
+<option value="1.25">1.25x (Turbo)</option>
+</select>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-label">Sound Effects (SFX Only, No Music)</div>
+<div class="setting-sub">Procedural boings, ground-pounds, chimes &amp; warnings</div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;">
+<input id="set-sfx-vol" max="100" min="0" type="range" value="75"/>
+<button class="btn btn-ghost btn-sm" id="set-sfx-toggle">ON</button>
+</div>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-label">Mobile Haptic Vibration</div>
+<div class="setting-sub">Subtle tactile pulse on jump, stomp &amp; slam (supported phones)</div>
+</div>
+<button class="btn btn-ghost btn-sm" id="set-haptics-toggle">ON</button>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-label">On-Screen Touch Controls</div>
+<div class="setting-sub">Show virtual D-Pad, Slam, Jump &amp; Fire buttons</div>
+</div>
+<button class="btn btn-ghost btn-sm" id="set-touch-toggle">AUTO</button>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-label">Left-Handed Touch Layout</div>
+<div class="setting-sub">Swap D-Pad to right thumb and Jump/Fire to left thumb</div>
+</div>
+<button class="btn btn-ghost btn-sm" id="set-lefthanded-toggle">OFF</button>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-label">Touch Button Size &amp; Opacity</div>
+<div class="setting-sub">Customize mobile virtual controller ergonomics</div>
+</div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+<select aria-label="Touch Button Size" id="set-touch-size">
+<option value="compact">Compact</option>
+<option value="medium">Medium</option>
+<option value="large">Large</option>
+</select>
+<input aria-label="Touch Opacity" id="set-touch-opacity" max="100" min="30" type="range" value="95"/>
+</div>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-label">Screen Shake Effects</div>
+<div class="setting-sub">Camera impact shake on Ground-Pound, brick smash &amp; boss hits</div>
+</div>
+<button class="btn btn-ghost btn-sm" id="set-shake-toggle">ON</button>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-label">Show Progress Bar &amp; Speedrun Clock</div>
+<div class="setting-sub">Toggle extra HUD indicators for a cleaner view</div>
+</div>
+<button class="btn btn-ghost btn-sm" id="set-hudextras-toggle">ON</button>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-label">Unlock All 20 Levels (Sandbox Mode)</div>
+<div class="setting-sub">Jump straight into any world or boss fight</div>
+</div>
+<button class="btn btn-ghost btn-sm" id="set-unlock-all">OFF</button>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-label">Telemetry &amp; Hitbox Overlay</div>
+<div class="setting-sub">Show FPS, physics velocity, scale &amp; entity hitboxes</div>
+</div>
+<button class="btn btn-ghost btn-sm" id="set-debug-toggle">OFF</button>
+</div>
+<h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin:14px 0 8px;">IndexedDB Storage Inspector</h3>
+<div class="setting-row" style="flex-direction:column;align-items:stretch;">
+<div id="db-inspector-stats" style="font-size:12px;color:#cbd5e1;line-height:1.6;">Loading IndexedDB stats...</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+<button class="btn btn-blue btn-sm" id="btn-db-export">Export Save JSON</button>
+<label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+              Import Save JSON
+              <input accept=".json" id="input-db-import" style="display:none;" type="file"/>
+</label>
+<button class="btn btn-red btn-sm" id="btn-db-reset-ask">Reset All Save Data</button>
+</div>
+<div class="confirm-bar" id="db-reset-confirm">
+<span style="font-size:12px;font-weight:700;color:#fca5a5;">Permanently wipe IndexedDB progress, coins, missions &amp; custom levels?</span>
+<div style="display:flex;gap:6px;">
+<button class="btn btn-red btn-sm" id="btn-db-reset-yes">Yes, Wipe</button>
+<button class="btn btn-ghost btn-sm" id="btn-db-reset-no">Cancel</button>
+</div>
+</div>
+</div>
+<div style="margin-top:12px;padding:12px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);border-radius:14px;font-size:12px;color:#cbd5e1;line-height:1.6;">
+<strong>Desktop &amp; Gamepad Controls:</strong> Arrow Keys / A,D to Move • Space / W / Up to Jump (and Wall-Jump!) • Down / S to Crouch or Air Ground-Pound • X / Shift / F for Spicy Fireball • P / Esc to Pause • R to Restart. Bluetooth/USB Gamepads supported automatically.
+        </div>
+</div>
+</div>
+</div>
+<!-- PAUSE / LEVEL COMPLETE / GAME OVER MODAL -->
+<div class="overlay" id="modal-state">
+<div class="modal-box" style="max-width:440px;text-align:center;">
+<div class="modal-header" style="justify-content:center;">
+<div class="modal-title" id="state-title">PAUSED</div>
+</div>
+<div class="modal-body">
+<p id="state-subtitle" style="font-size:13.5px;color:#cbd5e1;margin-bottom:14px;line-height:1.5;"></p>
+<div id="state-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;"></div>
+<div id="state-actions" style="display:flex;flex-direction:column;gap:8px;"></div>
+</div>
+</div>
+</div>
+<div id="toast-container"></div>
+</div>
 <script>
 (() => {
   'use strict';
@@ -5466,5 +5443,5 @@
   });
 })();
 </script>
-</body>
+<script src="./pwa-register.js" type="module"></script></body>
 </html>
