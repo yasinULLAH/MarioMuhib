@@ -1,5 +1,3 @@
-rootProject.name = 'SuperMuhibBros'
-
 pluginManagement {
     repositories {
         google()
@@ -15,5 +13,7 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
+
+rootProject.name = 'SuperMuhibBros'
 
 include ':app'
