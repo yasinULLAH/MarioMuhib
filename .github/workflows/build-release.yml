@@ -68,7 +68,7 @@ jobs:
       - name: Build signed release APK
         working-directory: packaging/android
         run: |
-          gradle --no-daemon --console=plain assembleRelease \
+          gradle --no-daemon --console=plain --stacktrace assembleRelease \
             -PappVersionName="${{ needs.version.outputs.version }}" \
             -PappVersionCode="${{ needs.version.outputs.version_code }}"
 
