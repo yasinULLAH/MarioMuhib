@@ -1,0 +1,14 @@
+# --- Packaging build outputs (produced by GitHub Actions) ---
+packaging/desktop/www/
+packaging/desktop/node_modules/
+packaging/desktop/dist/
+packaging/android/app/src/main/assets/www/
+packaging/android/.gradle/
+packaging/android/build/
+packaging/android/app/build/
+packaging/android/local.properties
+
+# --- Misc ---
+*.log
+.DS_Store
+Thumbs.db

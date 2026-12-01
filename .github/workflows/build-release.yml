@@ -1,0 +1,164 @@
+name: Build & Release (APK + Portable EXE)
+
+# Runs automatically on every commit to main, and can be started by hand
+# from the Actions tab. Each run produces a new auto-incremented version
+# (1.0.<run number>) with a signed APK and a portable Windows EXE attached
+# to a GitHub Release.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  version:
+    name: Compute version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.compute.outputs.version }}
+      version_code: ${{ steps.compute.outputs.version_code }}
+    steps:
+      - name: Auto-increment version
+        id: compute
+        run: |
+          echo "version=1.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "version_code=$((10000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+
+  android:
+    name: Build Android APK
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Ensure Android SDK packages
+        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Stage game files into the APK assets
+        env:
+          APP_VERSION: ${{ needs.version.outputs.version }}
+        run: node packaging/prepare-web.mjs packaging/android/app/src/main/assets/www
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build signed release APK
+        working-directory: packaging/android
+        run: |
+          gradle --no-daemon --console=plain assembleRelease \
+            -PappVersionName="${{ needs.version.outputs.version }}" \
+            -PappVersionCode="${{ needs.version.outputs.version_code }}"
+
+      - name: Rename APK
+        run: |
+          cp packaging/android/app/build/outputs/apk/release/app-release.apk \
+             "SuperMuhibBros-v${{ needs.version.outputs.version }}.apk"
+          ls -lh "SuperMuhibBros-v${{ needs.version.outputs.version }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: SuperMuhibBros-v*.apk
+          if-no-files-found: error
+
+  windows:
+    name: Build Windows portable EXE
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Stage game files for the desktop app
+        env:
+          APP_VERSION: ${{ needs.version.outputs.version }}
+        run: node packaging/prepare-web.mjs packaging/desktop/www
+
+      - name: Install build tools
+        working-directory: packaging/desktop
+        run: npm install --no-audit --no-fund --loglevel=error
+
+      - name: Set app version
+        working-directory: packaging/desktop
+        run: npm version "${{ needs.version.outputs.version }}" --no-git-tag-version --allow-same-version
+
+      - name: Build portable EXE
+        working-directory: packaging/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win portable --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: packaging/desktop/dist/*.exe
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    needs: [version, android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate release notes
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          VERSION_CODE: ${{ needs.version.outputs.version_code }}
+          TAG: v${{ needs.version.outputs.version }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ASSETS_DIR: release-assets
+        run: |
+          PREV_TAG="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
+          if [ "$PREV_TAG" = "$TAG" ]; then PREV_TAG=""; fi
+          PREV_TAG="$PREV_TAG" node packaging/release-notes.mjs > release-notes.md
+          cat release-notes.md
+
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          TAG="v${VERSION}"
+          TITLE="Super Muhib Bros. ${TAG}"
+          ls -lh release-assets
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes-file release-notes.md
+          else
+            gh release create "$TAG" release-assets/* \
+              --title "$TITLE" \
+              --notes-file release-notes.md \
+              --latest
+          fi

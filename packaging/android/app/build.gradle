@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.yasinullah.supermuhibbros'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.yasinullah.supermuhibbros'
+        minSdk 24
+        targetSdk 34
+        versionCode (project.findProperty('appVersionCode') ?: '1').toString().toInteger()
+        versionName (project.findProperty('appVersionName') ?: '1.0.0').toString()
+    }
+
+    // The key below is a project-local self-signed key that is committed to the
+    // repo on purpose: every build must be signed identically, otherwise Android
+    // refuses to install an update over the previously installed copy.
+    // Override with env vars if you ever want to use your own key.
+    signingConfigs {
+        release {
+            storeFile file('../release-key.jks')
+            storeType 'JKS'
+            storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: 'supermuhib'
+            keyAlias System.getenv('ANDROID_KEY_ALIAS') ?: 'supermuhib'
+            keyPassword System.getenv('ANDROID_KEY_PASSWORD') ?: 'supermuhib'
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

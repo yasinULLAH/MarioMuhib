@@ -1,0 +1,52 @@
+{
+  "name": "super-muhib-bros",
+  "productName": "Super Muhib Bros",
+  "version": "1.0.0",
+  "description": "Super Muhib Bros. — a chunky platform adventure with 20 levels, 5 bosses, 68 cosmetic costumes and a spectate AI pilot.",
+  "author": {
+    "name": "Yasin Ullah",
+    "email": "yasinullah@users.noreply.github.com"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.yasinullah.supermuhibbros",
+    "productName": "Super Muhib Bros",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "www/**/*"
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "SuperMuhibBros-v${version}-portable.exe"
+    },
+    "portable": {
+      "artifactName": "SuperMuhibBros-v${version}-portable.exe",
+      "requestExecutionLevel": "user",
+      "unpackDirName": "SuperMuhibBros"
+    }
+  }
+}
