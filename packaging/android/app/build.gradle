@@ -2,6 +2,11 @@ plugins {
     id 'com.android.application'
 }
 
+// Version comes from the CI run (-PappVersionName / -PappVersionCode); the
+// fallbacks keep a plain `gradle assembleRelease` working locally.
+def appVersionNameValue = (project.findProperty('appVersionName') ?: '1.0.0').toString()
+def appVersionCodeValue = (project.findProperty('appVersionCode') ?: '1').toString().toInteger()
+
 android {
     namespace 'com.yasinullah.supermuhibbros'
     compileSdk 34
@@ -10,8 +15,8 @@ android {
         applicationId 'com.yasinullah.supermuhibbros'
         minSdk 24
         targetSdk 34
-        versionCode (project.findProperty('appVersionCode') ?: '1').toString().toInteger()
-        versionName (project.findProperty('appVersionName') ?: '1.0.0').toString()
+        versionCode appVersionCodeValue
+        versionName appVersionNameValue
     }
 
     // The key below is a project-local self-signed key that is committed to the
