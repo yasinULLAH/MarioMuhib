@@ -1,12 +1,12 @@
 {
   "name": "Super Muhib Bros. \u2014 By Yasin Ullah (Dedicated to Muhib Ullah)",
   "short_name": "Super Muhib Bros. \u2014 By Yasin Ullah (Dedicated to Muhib Ullah)",
-  "description": "A description of the web application.",
+  "description": "Super Muhib Bros. \u2014 a chunky platform adventure with 20 levels, 5 bosses, 68 cosmetic costumes and a spectate AI pilot.",
   "start_url": "index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#007bff",
-  "orientation": "portrait-primary",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "orientation": "any",
   "icons": [
     {
       "src": "icon-72.png",
