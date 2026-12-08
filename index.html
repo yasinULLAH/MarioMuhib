@@ -1351,7 +1351,8 @@
     .ai-text .ai-detail { display: none; }
   }
 </style>
-<link href="manifest.json" rel="manifest"/><link href="favicon.ico" rel="icon" type="image/x-icon"/></head>
+<link href="manifest.json" rel="manifest"/><link href="favicon.ico" rel="icon" type="image/x-icon"/><link rel="apple-touch-icon" href="./apple-touch-icon.png">
+</head>
 <body>
 <div id="app-shell">
 <div id="game-container">
@@ -8302,5 +8303,5 @@
   window.SuperMuhib = { Game, AI, AppState, SKINS, RARITY, Input, setAIPilot, startLevel, buildCampaignLevel, buildEndlessLevel };
 })();
 </script>
-<script src="./pwa-register.js" type="module"></script></body>
+<script src="./pwa-register.js" defer></script></body>
 </html>
